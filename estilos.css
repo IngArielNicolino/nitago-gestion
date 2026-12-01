@@ -15,6 +15,8 @@ h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
 button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid transparent; padding: .55rem .9rem; }
 button.pri { background: var(--marca); color: #fff; }
 button.sec { background: var(--panel); border-color: var(--borde); color: var(--texto); }
+a.boton { display: inline-block; border-radius: 8px; border: 1px solid var(--borde); padding: .55rem .9rem; background: var(--panel); color: var(--acento); text-decoration: none; }
+a.boton:hover { border-color: var(--marca2); }
 button.peligro { background: var(--neg); color: #fff; }
 button.link { background: none; border: 0; color: var(--marca2); padding: .3rem 0; text-decoration: underline; }
 button.link.peligro { color: var(--neg); background: none; }
