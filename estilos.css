@@ -174,3 +174,10 @@ tr.con-error td { background: color-mix(in srgb, var(--neg) 10%, var(--panel)); 
 .barra-av i.neg { background: var(--neg); }
 .bloque-mat .nota { padding: 0 .7rem; margin: .2rem 0; }
 .bloque-mat > p { padding: 0 .7rem; margin: .3rem 0 .5rem; }
+.planillas-acopio { display: grid; gap: 1rem; }
+.bloque-mat > h3 { padding: .55rem .7rem; border-bottom: 2px solid var(--marca); }
+table.planilla-acopio { font-size: .84rem; }
+table.planilla-acopio td.pos { color: var(--ok); }
+table.planilla-acopio tfoot td { border-top: 2px solid var(--acento); color: var(--acento); }
+section.bloque-mat + section.bloque-mat { margin-top: 1rem; }
+table.planilla-acopio td:nth-child(2) { white-space: nowrap; }
