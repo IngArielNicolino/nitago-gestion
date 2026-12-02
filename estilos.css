@@ -181,3 +181,9 @@ table.planilla-acopio td.pos { color: var(--ok); }
 table.planilla-acopio tfoot td { border-top: 2px solid var(--acento); color: var(--acento); }
 section.bloque-mat + section.bloque-mat { margin-top: 1rem; }
 table.planilla-acopio td:nth-child(2) { white-space: nowrap; }
+h2.sub-presu { margin-top: 1.4rem; font-size: 1rem; color: var(--suave); }
+.presu-fila { display: flex; flex-wrap: wrap; gap: .5rem; }
+a.presu { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .7rem; background: var(--panel); border: 1px dashed var(--borde); border-radius: 8px; color: var(--texto); text-decoration: none; font-size: .88rem; }
+a.presu:hover { border-color: var(--acento); }
+a.presu .letra { transform: scale(.85); }
+a.presu small { color: var(--suave); }
