@@ -187,3 +187,14 @@ a.presu { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem
 a.presu:hover { border-color: var(--acento); }
 a.presu .letra { transform: scale(.85); }
 a.presu small { color: var(--suave); }
+/* más contraste en ventanas y campos */
+:root { --borde: #343c48; --panel2: #1f252e; }
+.modal-fondo { background: rgba(0,0,0,.78); backdrop-filter: blur(2px); }
+.modal { background: var(--panel2); border: 1px solid var(--marca); border-top: 4px solid var(--marca); box-shadow: 0 0 0 1px rgba(47,128,237,.25), 0 18px 50px rgba(0,0,0,.6); }
+.modal header { background: var(--panel2); border-bottom: 1px solid var(--borde); margin-bottom: .6rem; }
+.modal h2 { color: var(--acento); }
+.modal footer { background: var(--panel2); border-top: 1px solid var(--borde); }
+.modal .campo > span { color: #c9d3df; font-weight: 600; }
+.modal input, .modal select, .modal textarea { background: #0e1217; border-color: #465061; }
+.modal input:hover, .modal select:hover, .modal textarea:hover { border-color: var(--marca2); }
+input, select, textarea { border-color: #3d4655; }
