@@ -241,3 +241,23 @@ a.presu { background: var(--panel); }
 .tarjeta .chip { background: #eef3f9; }
 .tarjeta, .kpi { background: #c9d5e3; border: 1.5px solid #7f95b0; border-left: 5px solid var(--marca); box-shadow: 0 2px 6px rgba(20,40,70,.22); }
 .tarjeta:hover { background: #bccbdc; }
+/* bloques (stock por acopio, materiales y mano de obra por rubro): mismo gris marcado que el tablero */
+.bloque-mat { background: #c9d5e3; border: 1.5px solid #7f95b0; border-left: 5px solid var(--marca); box-shadow: 0 2px 6px rgba(20,40,70,.22); }
+.bloque-mat > h3, .bloque-mat header { background: #bccbdc; }
+.bloque-mat .tabla-scroll { background: transparent; border: 0; }
+.bloque-mat table { background: #dfe7f0; }
+.bloque-mat tbody tr:nth-child(even) td { background: #d3dde9; }
+.bloque-mat th { background: #b3c3d6; color: #24364d; }
+.bloque-mat tfoot td { background: #bccbdc; }
+.bloque-mat td, .bloque-mat th { border-bottom-color: #aebdd0; }
+/* mismo gris marcado en todas las pestañas: tablas, botones grandes, notas */
+.tabla-scroll { background: #dfe7f0; border: 1.5px solid #7f95b0; border-left: 5px solid var(--marca); box-shadow: 0 2px 6px rgba(20,40,70,.22); }
+.tabla-scroll tbody tr:nth-child(even) td { background: #d3dde9; }
+.tabla-scroll th { background: #b3c3d6; color: #24364d; }
+.tabla-scroll tfoot td { background: #bccbdc; }
+.tabla-scroll td, .tabla-scroll th { border-bottom-color: #aebdd0; }
+.bloque-mat .tabla-scroll { border: 0; box-shadow: none; }
+.botones-grandes button, .nota-item, a.presu { background: #c9d5e3; border: 1.5px solid #7f95b0; border-left: 5px solid var(--marca); box-shadow: 0 2px 6px rgba(20,40,70,.22); }
+.botones-grandes button:hover, a.presu:hover { background: #bccbdc; }
+.botones-grandes span { color: #3f4f63; }
+.tabla-scroll table.carga td { background: #dfe7f0; }
