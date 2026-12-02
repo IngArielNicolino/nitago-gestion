@@ -235,3 +235,9 @@ button.sec:hover, button.mini:hover { border-color: var(--marca); }
 a.presu { background: var(--panel); }
 .login h1 { color: var(--marca); }
 .cab-obra { margin-bottom: .5rem; } .cab-obra + p.sub { margin-top: .4rem; }
+/* tarjetas del tablero: gris más marcado para que se vea el recuadro */
+.tarjeta, .kpi { background: #d8e0ea; border: 1px solid #9fb0c4; box-shadow: 0 1px 3px rgba(20,40,70,.18); }
+.tarjeta:hover { background: #cfd9e5; border-color: var(--marca); }
+.tarjeta .chip { background: #eef3f9; }
+.tarjeta, .kpi { background: #c9d5e3; border: 1.5px solid #7f95b0; border-left: 5px solid var(--marca); box-shadow: 0 2px 6px rgba(20,40,70,.22); }
+.tarjeta:hover { background: #bccbdc; }
