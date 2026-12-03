@@ -1,6 +1,6 @@
 // Guarda la app para que abra rápido y sin señal. Los datos los maneja Firebase (también sin señal).
-const CACHE = 'nitago-v2';
-const ARCHIVOS = ['./', './index.html', './app.js', './estilos.css', './manifest.json', './icono.svg', './icono-192.png', './icono-512.png'];
+const CACHE = 'nitago-v3';
+const ARCHIVOS = ['./', './index.html', './app.js', './estilos.css', './manifest.json', './icono.svg', './icono-192.png', './icono-512.png', './apple-touch-icon.png', './rubros.html', './asistencia.html'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
