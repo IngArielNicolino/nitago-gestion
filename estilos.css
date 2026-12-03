@@ -272,3 +272,32 @@ td.importe .tc input { width: 5rem; }
 sup.insignia { display: inline-block; min-width: 1.25em; padding: 0 .35em; margin-left: .3em; border-radius: 1em; background: #f07b16; color: #fff; font-size: .7rem; font-weight: 700; line-height: 1.35em; text-align: center; vertical-align: super; }
 .menu-btn sup.insignia { margin-left: 0; position: relative; top: -.6em; }
 a.obra-nombre { color: var(--marca2); font-weight: 700; text-decoration: none; } a.obra-nombre:hover { text-decoration: underline; }
+
+/* ===== más verde y naranja ===== */
+:root { --verde: #1d9150; --verde2: #157a42; --naranja: #e8730c; }
+main > h1 { color: #1d3557; border-bottom: 3px solid var(--naranja); padding-bottom: .25rem; display: inline-block; }
+main h2 { color: var(--verde2); }
+button.pri, .botones-grandes button b { }
+button.pri { background: var(--verde); border-color: var(--verde2); color: #fff; }
+button.pri:hover { background: var(--verde2); }
+.modal { border-color: var(--naranja); border-top-color: var(--naranja); }
+.modal footer button.pri { background: var(--verde); }
+nav.pestanas a.activo { color: var(--naranja); border-bottom-color: var(--naranja); }
+.lateral a.activo { background: var(--verde); }
+.kpi { border-left-color: var(--verde) !important; }
+.kpi.alerta { border-left-color: var(--naranja) !important; background: #f5dcc4 !important; }
+.tarjeta { border-left-color: var(--naranja) !important; }
+.bloque-mat > h3 { border-bottom-color: var(--verde); }
+.bloque-mat > h3 span { float: right; color: var(--verde2); }
+.naranja { color: var(--naranja); }
+.ok { color: var(--verde); font-weight: 600; }
+tr.fila-mal td { background: #f6d3cf !important; }
+tr.fila-ojo td { background: #f8e2c8 !important; }
+.meses { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.meses .mes { background: #c9d5e3; border: 1.5px solid #7f95b0; border-left: 5px solid var(--naranja); border-radius: 8px; padding: .45rem .7rem; display: flex; flex-direction: column; min-width: 8.5rem; }
+.meses .mes span { font-size: .8rem; color: var(--suave); }
+button.tilde { width: 1.8rem; height: 1.8rem; border-radius: 6px; border: 1.5px solid #7f95b0; background: #fff; color: #fff; font-weight: 700; cursor: pointer; padding: 0; }
+button.tilde.si { background: var(--verde); border-color: var(--verde2); }
+.aviso-permiso { background: #f8e2c8; border: 1px solid var(--naranja); color: #7a3d03; padding: .6rem .8rem; border-radius: 8px; }
+td.col-obra, th.col-obra { min-width: 17rem; white-space: nowrap; }
+a.mini.boton { padding: .2rem .5rem; font-size: .8rem; }
