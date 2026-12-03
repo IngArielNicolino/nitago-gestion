@@ -306,3 +306,7 @@ main[data-persistir="asistencia"] { padding: 0; max-width: none; }
 .asis-barra { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .8rem; background: var(--fondo); flex-wrap: wrap; }
 .asis-barra .pestanas { margin: 0; }
 iframe.marco-asis { width: 100%; height: calc(100vh - 100px); border: 0; display: block; background: #fff; }
+/* IVA */
+table.resumen-iva tr.sel td { background: #fff1e0; font-weight: 600; }
+table.resumen-iva tfoot td { font-weight: 700; }
+.bloque.bloque-ojo { border-left-color: #e8590c; background: #fff4e6; }
