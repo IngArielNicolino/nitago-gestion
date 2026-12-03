@@ -301,3 +301,8 @@ button.tilde.si { background: var(--verde); border-color: var(--verde2); }
 .aviso-permiso { background: #f8e2c8; border: 1px solid var(--naranja); color: #7a3d03; padding: .6rem .8rem; border-radius: 8px; }
 td.col-obra, th.col-obra { min-width: 17rem; white-space: nowrap; }
 a.mini.boton { padding: .2rem .5rem; font-size: .8rem; }
+/* Planilla de asistencia (panel en un marco) */
+main[data-persistir="asistencia"] { padding: 0; max-width: none; }
+.asis-barra { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .8rem; background: var(--fondo); flex-wrap: wrap; }
+.asis-barra .pestanas { margin: 0; }
+iframe.marco-asis { width: 100%; height: calc(100vh - 100px); border: 0; display: block; background: #fff; }
