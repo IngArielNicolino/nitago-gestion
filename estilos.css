@@ -261,3 +261,11 @@ a.presu { background: var(--panel); }
 .botones-grandes button:hover, a.presu:hover { background: #bccbdc; }
 .botones-grandes span { color: #3f4f63; }
 .tabla-scroll table.carga td { background: #dfe7f0; }
+iframe.marco-rubros { width: 100%; height: calc(100vh - 90px); border: 0; background: var(--fondo); display: block; }
+main:has(iframe.marco-rubros) { padding: 0; }
+nav.pestanas.sub { margin-top: -.4rem; font-size: .9rem; }
+td.importe { white-space: nowrap; }
+td.importe .mon { color: var(--suave); font-size: .8rem; margin-right: 3px; }
+td.importe input { width: 9rem; }
+td.importe .tc { font-size: .8rem; color: var(--suave); margin-left: 4px; }
+td.importe .tc input { width: 5rem; }

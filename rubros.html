@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control por rubro</title><style>
+:root{--bg:#0f1419;--card:#1a2129;--card2:#212b35;--tx:#e8edf2;--dim:#8a98a5;--ac:#4fc3f7;--mat:#ab8ee8;--good:#66bb6a;--bad:#ef5350;--warn:#ffb74d;--line:#2c3845}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,Segoe UI,Roboto,sans-serif;font-size:14px;padding:20px 24px;max-width:1500px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+h1{font-size:24px;color:var(--ac)} .sub{color:var(--dim);margin-top:3px;font-size:13px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:7px 13px;cursor:pointer;font-size:12px;white-space:nowrap}
+.btn:hover{border-color:var(--ac)}
+#actualizado{font-size:12px;color:var(--dim);white-space:nowrap}
+.hide{display:none!important}
+#drop{border:2px dashed var(--line);border-radius:14px;padding:60px 20px;text-align:center;cursor:pointer;margin-top:30px}
+#drop:hover{border-color:var(--ac)} #drop .big{font-size:18px;margin-bottom:8px} #drop .dim{font-size:13px;line-height:1.6}
+/* filtros */
+.filtros{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:grid;gap:10px}
+.frow{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.flab{font-size:10px;letter-spacing:1px;color:var(--dim);text-transform:uppercase;margin-right:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;border:none;color:var(--dim);padding:6px 12px;font-size:12px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--ac);color:#06202e;font-weight:600}
+.seg button:not(.on):hover{color:var(--tx)}
+input[type=search],input[type=date],select{background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:7px;padding:6px 9px;font-size:12px;font-family:inherit}
+input[type=search]{min-width:240px}
+input:focus,select:focus{outline:none;border-color:var(--ac)}
+input[type=date]{color-scheme:dark}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:14px;padding:3px 10px;font-size:11.5px;cursor:pointer;user-select:none;white-space:nowrap}
+.chip:hover{color:var(--tx)}
+.chip.on{background:#123a4f;border-color:var(--ac);color:var(--tx)}
+.chip.mat.on{background:#2e2547;border-color:var(--mat)}
+.chip b{color:var(--ac)}
+.chiplink{font-size:11px;color:var(--ac);cursor:pointer;margin-left:4px;background:none;border:none}
+.chiplink:hover{text-decoration:underline}
+.chipgrp{font-size:10px;color:var(--dim);letter-spacing:1px;margin:0 4px 0 8px}
+details.fdet>summary{cursor:pointer;font-size:12px;color:var(--tx);list-style:none;display:flex;gap:8px;align-items:center}
+details.fdet>summary::-webkit-details-marker{display:none}
+details.fdet>summary::before{content:'▸';color:var(--dim);font-size:11px}
+details.fdet[open]>summary::before{content:'▾'}
+details.fdet>.chips{margin-top:8px}
+.fsel{color:var(--ac);font-size:11px}
+.hint{color:var(--dim);font-size:11px}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi-l{font-size:10.5px;letter-spacing:1px;color:var(--dim)} .kpi-v{font-size:20px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi-s{font-size:11.5px;color:var(--dim);margin-top:2px}
+.kpi.usd .kpi-v{color:var(--warn)} .kpi.bad .kpi-v{color:var(--bad)} .kpi.mat .kpi-v{color:var(--mat)} .kpi.main{border-color:var(--ac)}
+/* grupos */
+.grp{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.grp[open]{border-color:#3d5266}
+.grp>summary{display:grid;grid-template-columns:minmax(180px,1.6fr) 110px 120px 120px 120px 130px 100px;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;list-style:none}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary:hover{background:var(--card2)}
+.gname{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gname::before{content:'▸ ';color:var(--dim);font-weight:400}
+.grp[open] .gname::before{content:'▾ '}
+.gsub{color:var(--dim);font-size:11px;font-weight:400}
+.gv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.gv small{display:block;font-size:10px;color:var(--dim);letter-spacing:.5px}
+.gbody{padding:0 10px 10px;overflow-x:auto}
+.tag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.5px;border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:middle}
+.tag.MO{background:#123a4f;color:var(--ac)} .tag.MAT{background:#2e2547;color:var(--mat)}
+.letra{display:inline-block;min-width:22px;text-align:center;font-weight:700;color:var(--ac);background:#0b1015;border-radius:5px;padding:1px 4px;margin-right:6px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10.5px;letter-spacing:.5px;color:var(--dim);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+.tbl th:hover{color:var(--tx)} .tbl th.sorted{color:var(--ac)}
+.tbl td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:middle}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.ln{cursor:pointer} .tbl tr.ln:hover td{background:#1f2832}
+.tbl tr.tot td{font-weight:700;background:var(--card2)}
+.tbl td.pc{width:130px}
+.nota{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.red{color:var(--bad)} .green{color:var(--good)} .amber{color:var(--warn)} .dim{color:var(--dim)}
+.bar{background:#0b1015;border-radius:4px;height:7px;overflow:hidden;margin-top:3px}
+.bar-f{height:100%;background:var(--ac);border-radius:4px}
+.bar-f.bad{background:var(--bad)} .bar-f.warn{background:var(--warn)} .bar-f.good{background:var(--good)}
+.det td{background:#141b22;padding:6px 10px 10px 40px}
+.det table{border-collapse:collapse;font-size:12px}
+.det th{font-size:10px;color:var(--dim);text-align:left;padding:3px 14px 3px 0;font-weight:500}
+.det td{border:none}
+.det table td{padding:2px 14px 2px 0;background:none}
+.caret{color:var(--dim);font-size:10px;width:10px;display:inline-block}
+/* matriz */
+.mwrap{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:78vh}
+.mtx{border-collapse:separate;border-spacing:0;font-size:12px}
+.mtx th,.mtx td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mtx thead th{position:sticky;top:0;background:var(--card2);z-index:2;font-size:11px;color:var(--dim);text-align:right}
+.mtx thead th:first-child{left:0;z-index:3;text-align:left}
+.mtx tbody th{position:sticky;left:0;background:var(--card);text-align:left;font-weight:600;z-index:1;cursor:pointer}
+.mtx tbody th:hover{color:var(--ac)}
+.mtx td{text-align:right;font-variant-numeric:tabular-nums}
+.mtx td.c{cursor:default}
+.mtx td small{display:block;font-size:10px;color:var(--dim)}
+.mtx tr.tot th,.mtx tr.tot td{background:var(--card2);font-weight:700}
+.mtx td.tc{background:#18212a;font-weight:600}
+.ubar{position:relative;height:10px;overflow:visible}
+.ubar .avg{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--warn);border-radius:1px}
+.usdt tr.excl td{opacity:.45}
+.usdt tr.simple td{font-weight:400;background:transparent}
+.exclp{accent-color:var(--ac);width:15px;height:15px;cursor:pointer}
+.empty{color:var(--dim);text-align:center;padding:40px;background:var(--card);border-radius:10px;border:1px solid var(--line)}
+.aviso{background:#3a2c12;border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:12.5px;line-height:1.5}
+footer{color:var(--dim);font-size:11px;margin-top:26px;border-top:1px solid var(--line);padding-top:10px;line-height:1.6}
+@media (max-width:900px){
+ body{padding:14px 12px}
+ .grp>summary{grid-template-columns:1fr 1fr;gap:6px}
+ .grp>summary .gname{grid-column:1/-1}
+ input[type=search]{min-width:0;width:100%}
+}
+@media print{
+ :root{--bg:#fff;--card:#fff;--card2:#f1f3f5;--tx:#111;--dim:#555;--ac:#0277bd;--mat:#6a4fb5;--good:#2e7d32;--bad:#c62828;--warn:#b26a00;--line:#ccc}
+ body{padding:0;font-size:11px;max-width:none}
+ .tools,.filtros .chips,.filtros details,#drop{display:none!important}
+ .grp{break-inside:avoid}
+ .mwrap{max-height:none;overflow:visible}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* tema de Nitago Gestión */
+:root{--bg:#e8eef5;--card:#c9d5e3;--card2:#dfe7f0;--tx:#1c2733;--dim:#56657a;--ac:#1b64c8;--mat:#6a4fb5;--good:#1d9150;--bad:#d23a2e;--warn:#b86a0d;--line:#9fb0c4}
+body{padding:14px 16px}
+input[type=date]{color-scheme:light}
+.chip.on{background:#d6e6fb;color:#0d2c55}
+.chip.mat.on{background:#e6defa}
+.seg button.on{color:#fff}
+.aviso{background:#fff4e6;color:#8a4d06}
+.mtx td.tc{background:#d3dde9}
+@page{size:A4;margin:10mm}
+.bar{background:#aebdd0}
+@media print{
+ :root{--bg:#fff;--card:#fff;--card2:#f1f3f5;--tx:#111;--dim:#555;--ac:#0d47a1;--mat:#5b3fa8;--good:#1b5e20;--bad:#b71c1c;--warn:#8a4d06;--line:#bbb}
+ body{font-size:9.5px;padding:0}
+ header .tools,.filtros .frow:first-child button:not(.on),#flimpiar,.chiplink{display:none!important}
+ .filtros input,.filtros select{border:0;padding:0;background:none}
+ .grp,.grp>summary{break-inside:avoid}
+ .grp>summary{grid-template-columns:minmax(120px,1.6fr) 80px 90px 85px 85px 90px 70px!important;gap:6px!important;padding:5px 8px!important}
+ .grp>summary .gname{grid-column:auto!important}
+ .kpis{grid-template-columns:repeat(5,1fr)!important;gap:6px!important}
+ .kpi{padding:6px 8px!important} .kpi b,.kpi .v{font-size:13px!important}
+ .bar{background:#ddd}
+}
+</style></head>
+<body>
+<header>
+ <div><h1>Control por rubro</h1><div class="sub">Presupuesto vs. pagado de mano de obra y gasto de materiales de todas las obras, con los datos de Nitago Gestión</div></div>
+ <div class="tools"><span id="actualizado"></span>
+  <button class="btn hide" id="bCsv" title="Descargar lo que se ve con los filtros actuales, para abrir en Excel">⬇ Excel (CSV)</button>
+  <button class="btn hide" id="bPrint" title="Imprime lo filtrado que se ve en pantalla, en hoja A4">🖨 Imprimir reporte (A4)</button>
+  <button class="btn hide" id="bDir"></button><button class="btn hide" id="bReload"></button>
+ </div>
+</header>
+<div id="drop"><div class="big">Cargando datos…</div><div class="dim" id="droptxt"></div><div class="dim" id="prog"></div></div>
+<div id="app" class="hide"><div class="filtros" id="filtros"></div><div id="avisos"></div><div class="kpis" id="kpis"></div><div id="vista"></div><footer id="foot"></footer></div>
+<script>
+(function (global) {
+  'use strict';
+  const cell = (sh, r, c) => (sh.grid[r] ? sh.grid[r][c] : undefined);
+  const isNum = (v) => typeof v === 'number' && isFinite(v);
+  const isStr = (v) => typeof v === 'string' && v.trim() !== '';
+  const norm = (v) => (isStr(v) ? v.trim().toUpperCase() : '');
+  const txt = (v) => (v === undefined || v === null ? '' : String(v).trim());
+
+  // fecha Excel -> milisegundos UTC (null si no parece fecha)
+  function serialMs(v) {
+    if (!isNum(v) || v < 20000 || v > 80000) return null;
+    return Math.round((v - 25569) * 86400000);
+  }
+
+  function findCell(sh, pred) {
+    const out = [];
+    for (let r = 1; r <= sh.maxRow; r++) {
+      const row = sh.grid[r];
+      if (!row) continue;
+      for (const c in row) if (pred(row[c])) out.push({ r, c: +c, v: row[c] });
+    }
+    return out;
+  }
+
+  // Unifica nombres de rubro que cambian entre planillas
+  function normRubro(n) {
+    const s = String(n).toUpperCase().trim().replace(/\s+/g, ' ');
+    if (s.startsWith('REVOQUE')) return 'REVOQUES';
+    if (s.startsWith('PROYECTO')) return 'PROYECTO Y TRAMITES';
+    if (s.startsWith('COLEGIO')) return 'COLEGIO-CAJA-ESCRIBANO';
+    if (s.startsWith('MOV')) return 'MOVIMIENTO DE SUELOS';
+    if (s.startsWith('DERECHOS')) return 'DERECHOS DE EDIFICACION';
+    if (s.startsWith('ABERTURAS')) return 'ABERTURAS ALUMINIO';
+    if (s.startsWith('PORCELANATO')) return 'PORCELANATOS';
+    if (s === 'PINTOR') return 'PINTURA';
+    return s;
+  }
+
+  function superficie(sh) {
+    if (!sh) return null;
+    for (let r = 1; r <= Math.min(sh.maxRow, 40); r++) {
+      const row = sh.grid[r] || {};
+      for (const c in row) {
+        if (norm(row[c]).replace(':', '') === 'SUPERFICIE') {
+          for (let i = 1; i <= 4; i++) { const v = cell(sh, r, +c + i); if (isNum(v)) return v; }
+        }
+      }
+    }
+    return null;
+  }
+
+  // ---- M.O.: una columna por rubro (fila 1 rubro, fila 2 contratista, PRESUPUESTO, FECHA/MONTO) ----
+  function parseMO(sh) {
+    let resumenRow = sh.maxRow + 1;
+    const res = findCell(sh, (v) => norm(v).startsWith('RESUMEN'));
+    if (res.length) resumenRow = Math.min(...res.map((x) => x.r));
+    const out = [];
+    const row1 = sh.grid[1] || {};
+    for (const c in row1) {
+      if (!isStr(row1[c])) continue;
+      const col = +c;
+      const L = { col, rubroOrig: row1[c].trim(), persona: txt(cell(sh, 2, col)), presup: null, pagos: [], notas: [] };
+      let fRow = null;
+      for (let r = 3; r <= 12; r++) if (norm(cell(sh, r, col)) === 'FECHA') { fRow = r; break; }
+      const lim = fRow || 9;
+      for (let r = 3; r < lim; r++) {
+        if (norm(cell(sh, r, col)) === 'PRESUPUESTO') {
+          for (let i = 1; i <= 2; i++) { const v = cell(sh, r, col + i); if (isNum(v)) { L.presup = v; break; } }
+          continue;
+        }
+        for (let i = 0; i <= 2; i++) {
+          const v = cell(sh, r, col + i);
+          if (isStr(v)) L.notas.push(v.trim());
+          else if (isNum(v) && i > 0 && isStr(cell(sh, r, col + i - 1))) L.notas[L.notas.length - 1] += ' ' + v.toLocaleString('es-AR');
+        }
+      }
+      if (fRow) {
+        let empty = 0;
+        for (let r = fRow + 1; r < resumenRow; r++) {
+          const f = cell(sh, r, col), m = cell(sh, r, col + 1);
+          if (f === undefined && m === undefined) { if (++empty > 8) break; continue; }
+          empty = 0;
+          const nf = norm(f);
+          if (nf === 'TOTAL' || nf.startsWith('PAGOS PARCIALES') || nf === 'SALDO' || nf.startsWith('SUP.') ||
+              nf.startsWith('UNITARIO') || nf.startsWith('A CUENTA') || nf.startsWith('RESUMEN') || nf === 'ITEM' || nf.startsWith('MONTO')) break;
+          if (isNum(m) && m !== 0) {
+            const nota = txt(cell(sh, r, col + 2));
+            L.pagos.push({ ms: serialMs(f), txt: isStr(f) ? f.trim() : '', monto: m, nota: isNum(cell(sh, r, col + 2)) ? '' : nota });
+          }
+        }
+      }
+      if (L.presup !== null || L.pagos.length) out.push(L);
+    }
+    return out;
+  }
+
+  // ---- MATERIALES: bloques con cabecera IMPORTE (VARIOS, CEMENTO, PLOMERIA...) ----
+  function parseMat(sh) {
+    let variosTotal = null;
+    const it = findCell(sh, (v) => norm(v) === 'IMPORTE TOTAL');
+    if (it.length) { const b = cell(sh, it[0].r + 1, it[0].c); if (isNum(b)) variosTotal = b; }
+    const out = [], seen = new Set();
+    for (const h of findCell(sh, (v) => norm(v) === 'IMPORTE')) {
+      let title = null, labelCol = null;
+      for (let cc = h.c - 3; cc <= h.c; cc++) {
+        const v = cell(sh, h.r - 1, cc);
+        if (isStr(v) && norm(v) !== 'IMPORTE TOTAL') { title = v.trim(); labelCol = cc; break; }
+      }
+      if (!title) continue;
+      let provCol = null, descCol = null, cantCol = null;
+      for (let cc = labelCol; cc < h.c; cc++) {
+        const n = norm(cell(sh, h.r, cc));
+        if (n === 'PROVEEDOR') provCol = cc;
+        else if (n.startsWith('DESCRIP') || n.startsWith('TIPO')) descCol = cc;
+        else if (n.startsWith('CANT')) cantCol = cc;
+      }
+      let total = null, sum = 0, empty = 0;
+      const items = [];
+      for (let r = h.r + 1; r <= sh.maxRow; r++) {
+        const label = cell(sh, r, labelCol), imp = cell(sh, r, h.c);
+        const nl = norm(label);
+        if (nl === 'TOTAL') { if (isNum(imp)) total = imp; break; }
+        if (nl.startsWith('SUP.') || nl.startsWith('UNITARIO')) break;
+        if (isNum(imp) && imp !== 0) {
+          let desc = descCol ? txt(cell(sh, r, descCol)) : '';
+          const cant = cantCol ? cell(sh, r, cantCol) : undefined;
+          if (cant !== undefined && cant !== '') desc = (desc ? desc + ' · ' : '') + (isNum(cant) ? 'cant. ' + cant.toLocaleString('es-AR') : txt(cant));
+          items.push({ prov: provCol ? txt(cell(sh, r, provCol)) : '', desc, monto: imp });
+          sum += imp; empty = 0;
+        } else if (label === undefined && imp === undefined) { if (++empty > 40) break; }
+        else empty = 0;
+      }
+      if (norm(title) === 'VARIOS' && variosTotal !== null) total = variosTotal;
+      const tot = total !== null ? total : sum;
+      const k = title + '|' + tot;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      if (tot > 0 || items.length) out.push({ col: h.c, rubroOrig: title, total: tot, sumItems: sum, items });
+    }
+    return out;
+  }
+
+  // ---- BALANCE: compras de dólares (TOTAL DOLARES y Pesos en caja) -> tipo de cambio promedio de la obra ----
+  function parseDolares(sh) {
+    const der = (lab) => {
+      const c = findCell(sh, (v) => norm(v) === lab);
+      if (!c.length) return null;
+      for (let i = 1; i <= 3; i++) { const v = cell(sh, c[0].r, c[0].c + i); if (isNum(v)) return v; }
+      return null;
+    };
+    const usd = der('TOTAL DOLARES'), pesos = der('PESOS EN CAJA');
+    return usd > 0 && pesos > 0 ? { usd, pesos, tc: pesos / usd } : null;
+  }
+
+  function parsePlanilla(wb) {
+    const S = (names) => {
+      for (const n of names) if (wb.sheets[n]) return wb.sheets[n];
+      for (const k of Object.keys(wb.sheets)) {
+        const nk = k.trim().toUpperCase();
+        for (const n of names) if (nk === n.toUpperCase()) return wb.sheets[k];
+      }
+      return null;
+    };
+    const ini = S(['INICIAL']), mat = S(['MATERIALES']), mo = S(['M.O.', 'M.O', 'MO']), bal = S(['BALANCE']);
+    return {
+      sup: superficie(ini),
+      dol: bal ? parseDolares(bal) : null,
+      mo: mo ? parseMO(mo) : [],
+      mat: mat ? parseMat(mat) : [],
+      faltan: [!ini && 'INICIAL', !mat && 'MATERIALES', !mo && 'M.O.'].filter(Boolean),
+    };
+  }
+
+  global.PlanillaRubros = { parsePlanilla, normRubro };
+})(window);
+</script>
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const f$ = (n) => n == null ? '—' : (n < 0 ? '−$ ' : '$ ') + Math.round(Math.abs(n)).toLocaleString('es-AR');
+  const fM = (n) => {
+    if (n == null) return '—';
+    const a = Math.abs(n), s = n < 0 ? '−' : '';
+    if (a >= 1e6) return s + (a / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' M';
+    if (a >= 1e3) return s + Math.round(a / 1e3).toLocaleString('es-AR') + ' k';
+    return s + Math.round(a).toLocaleString('es-AR');
+  };
+  const fUS = (n) => n == null || !isFinite(n) ? '—' : 'US$ ' + Math.round(n).toLocaleString('es-AR');
+  const fP = (x) => x == null ? '—' : Math.round(x * 100) + '%';
+  const fD = (ms) => ms == null ? '' : new Date(ms).toLocaleDateString('es-AR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: '2-digit' });
+  const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+
+  // ---------- estado de filtros (se recuerda en este navegador) ----------
+  const KEY = 'nitago-control-rubros-v1';
+  const DEF = { tipo: 'MO', vista: 'rubro', obras: [], rubros: [], q: '', desde: '', hasta: '', estado: 'todos', metrica: 'pagado', sort: 'letra', dir: 1, tc: 'obra', tcFijo: '', exclProm: [], sortU: 'letra', dirU: 1 };
+  let F = Object.assign({}, DEF);
+  try { Object.assign(F, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  const saveF = () => { try { localStorage.setItem(KEY, JSON.stringify(F)); } catch (e) {} };
+
+  let OBRAS = [];          // [{letra, nombre, sup, file}]
+  let CF = false;          // hay filtro de fechas activo
+  let LINES = [];          // líneas base (una por rubro de cada obra)
+  const openG = new Set(); // grupos abiertos
+  const openD = new Set(); // detalles abiertos
+
+  // ---------- carga ----------
+  function cargar(obras) {
+    OBRAS = obras.map((o) => ({ letra: o.letra, nombre: o.nombre, sup: o.data.sup, dol: o.data.dol, file: o.file, faltan: o.data.faltan }))
+      .sort((a, b) => a.letra.localeCompare(b.letra));
+    LINES = [];
+    for (const o of obras) {
+      for (const l of o.data.mo) LINES.push({
+        id: o.letra + '|MO|' + l.col, tipo: 'MO', letra: o.letra, obra: o.nombre, sup: o.data.sup,
+        rubro: PlanillaRubros.normRubro(l.rubroOrig), rubroOrig: l.rubroOrig, persona: l.persona,
+        presup: l.presup, pagos: l.pagos, notas: l.notas,
+      });
+      for (const l of o.data.mat) LINES.push({
+        id: o.letra + '|MAT|' + l.col + '|' + l.rubroOrig, tipo: 'MAT', letra: o.letra, obra: o.nombre, sup: o.data.sup,
+        rubro: PlanillaRubros.normRubro(l.rubroOrig), rubroOrig: l.rubroOrig, presup: null,
+        total: l.total, sumItems: l.sumItems, items: l.items,
+        persona: [...new Set(l.items.map((i) => i.prov).filter(Boolean))].join(', '),
+      });
+    }
+    // descartar filtros que apuntan a obras/rubros que ya no existen
+    const letras = new Set(OBRAS.map((o) => o.letra));
+    F.obras = F.obras.filter((l) => letras.has(l));
+    const rks = new Set(LINES.map((l) => l.tipo + '|' + l.rubro));
+    F.rubros = F.rubros.filter((k) => rks.has(k));
+    pintarFiltros();
+    render();
+  }
+
+  // ---------- aplicar filtros: devuelve líneas con pagado calculado ----------
+  function filtrar() {
+    const q = fold(F.q.trim());
+    const dMs = F.desde ? Date.parse(F.desde) : null;
+    const hMs = F.hasta ? Date.parse(F.hasta) + 86399999 : null;
+    const conFecha = dMs != null || hMs != null;
+    const enRango = (ms) => ms != null && (dMs == null || ms >= dMs) && (hMs == null || ms <= hMs);
+    const out = [];
+    for (const l of LINES) {
+      if (F.tipo !== 'ALL' && l.tipo !== F.tipo) continue;
+      if (F.obras.length && !F.obras.includes(l.letra)) continue;
+      if (F.rubros.length && !F.rubros.includes(l.tipo + '|' + l.rubro)) continue;
+      const base = fold([l.letra, l.obra, l.rubro, l.rubroOrig].join(' '));
+      const r = Object.assign({}, l);
+      if (l.tipo === 'MO') {
+        let pagos = l.pagos;
+        if (conFecha) pagos = pagos.filter((p) => enRango(p.ms));
+        if (q && !base.includes(q) && !fold(l.persona).includes(q)) {
+          pagos = pagos.filter((p) => fold(p.txt + ' ' + p.nota).includes(q));
+          if (!pagos.length && !fold(l.notas.join(' ')).includes(q)) continue;
+        }
+        if (conFecha && !pagos.length) continue; // con rango de fechas: solo lo que tuvo pagos en el período
+        r.pagosF = pagos;
+        r.pagado = pagos.reduce((s, p) => s + p.monto, 0);
+        // saldo y % siempre contra TODO lo pagado, no solo lo del período
+        r.pagadoTot = l.pagos.reduce((s, p) => s + p.monto, 0);
+        r.ult = pagos.reduce((m, p) => (p.ms != null && p.ms > m ? p.ms : m), -Infinity);
+        if (r.ult === -Infinity) r.ult = null;
+        r.saldo = l.presup != null ? l.presup - r.pagadoTot : null;
+        r.pct = l.presup ? r.pagadoTot / l.presup : null;
+      } else {
+        let items = l.items, pagado = l.total;
+        if (q && !base.includes(q)) {
+          items = items.filter((i) => fold(i.prov + ' ' + i.desc).includes(q));
+          if (!items.length) continue;
+          pagado = items.reduce((s, i) => s + i.monto, 0);
+        }
+        r.itemsF = items; r.pagado = pagado; r.pagadoTot = pagado; r.saldo = null; r.pct = null; r.ult = null;
+      }
+      r.m2 = r.sup ? r.pagadoTot / r.sup : null;
+      r.tc = tcDe(r.letra);
+      r.usd = r.tc ? r.pagadoTot / r.tc : null;
+      r.usdm2 = r.usd != null && r.sup ? r.usd / r.sup : null;
+      if (F.estado === 'saldo' && !(r.saldo != null && r.saldo > 0.5)) continue;
+      if (F.estado === 'excedido' && !(r.saldo != null && r.saldo < -0.5)) continue;
+      if (F.estado === 'sinpres' && !(r.tipo === 'MO' && r.presup == null)) continue;
+      if (F.estado === 'conpagos' && !(r.pagado > 0)) continue;
+      out.push(r);
+    }
+    return { rows: out, conFecha };
+  }
+
+  function sumar(rows) {
+    const t = { presup: 0, pagadoP: 0, saldo: 0, pagado: 0, pagadoTot: 0, usd: 0, pagadoSin: 0, mat: 0, mo: 0, n: rows.length, hayPres: false };
+    for (const r of rows) {
+      t.pagado += r.pagado;
+      t.pagadoTot += r.pagadoTot;
+      if (r.usd != null) t.usd += r.usd;
+      if (r.tipo === 'MAT') t.mat += r.pagado; else t.mo += r.pagado;
+      if (r.presup != null) { t.hayPres = true; t.presup += r.presup; t.pagadoP += r.pagadoTot; t.saldo += r.saldo; }
+      else if (r.tipo === 'MO') t.pagadoSin += r.pagado;
+    }
+    t.pct = t.presup ? t.pagadoP / t.presup : null;
+    return t;
+  }
+
+  // tipo de cambio: el promedio de las compras de dólares de cada obra (hoja BALANCE) o uno solo para todas
+  function tcFijo() { const v = parseFloat(String(F.tcFijo).replace(/\./g, '').replace(',', '.')); return v > 0 ? v : null; }
+  function tcDe(letra) {
+    if (F.tc === 'fijo') return tcFijo();
+    const o = OBRAS.find((x) => x.letra === letra);
+    return o && o.dol ? o.dol.tc : null;
+  }
+
+  // promedio ponderado por m²: suma de US$ / suma de m², cada obra cuenta su superficie una sola vez.
+  // Entran las obras con superficie, tipo de cambio y gasto > 0, y que no estén excluidas del promedio.
+  function ponderado(rows) {
+    const por = new Map();
+    for (const r of rows) {
+      if (!r.sup) continue;
+      const o = por.get(r.letra) || { sup: r.sup, usd: 0, pesos: 0, conTc: r.usd != null };
+      if (r.usd != null) o.usd += r.usd;
+      o.pesos += r.pagadoTot;
+      por.set(r.letra, o);
+    }
+    let sup = 0, usd = 0, n = 0, simple = 0, supP = 0, pesos = 0;
+    for (const [l, o] of por) {
+      if (o.pesos <= 0 || F.exclProm.includes(l)) continue;
+      supP += o.sup; pesos += o.pesos;
+      if (!o.conTc) continue;
+      sup += o.sup; usd += o.usd; n++; simple += o.usd / o.sup;
+    }
+    return { n, sup, usd, usdm2: sup ? usd / sup : null, m2: supP ? pesos / supP : null, simple: n ? simple / n : null };
+  }
+
+  // ---------- piezas de UI ----------
+  function barra(pct) {
+    if (pct == null) return '';
+    const cls = pct > 1.0001 ? 'bad' : pct >= 0.9 ? 'warn' : '';
+    return `<div class="bar"><div class="bar-f ${cls}" style="width:${Math.min(100, Math.max(0, pct * 100)).toFixed(1)}%"></div></div>`;
+  }
+  const clsSaldo = (s) => s == null ? 'dim' : s < -0.5 ? 'red' : s > 0.5 ? '' : 'green';
+  const txtSaldo = (s) => s == null ? '—' : s < -0.5 ? 'Excedido ' + f$(-s) : Math.abs(s) <= 0.5 ? 'Pagado completo' : f$(s);
+  const tag = (t) => `<span class="tag ${t}">${t === 'MO' ? 'M.O.' : 'MAT'}</span>`;
+  const letraTag = (l) => `<span class="letra">${esc(l)}</span>`;
+  const nombreObra = (l) => (OBRAS.find((o) => o.letra === l) || {}).nombre || '';
+
+  function pintarFiltros() {
+    const seg = (name, opts) => `<div class="seg" data-f="${name}">${opts.map(([v, t]) => `<button data-v="${v}" class="${F[name] === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+    const obrasChips = OBRAS.map((o) => `<span class="chip ${F.obras.includes(o.letra) ? 'on' : ''}" data-obra="${esc(o.letra)}" title="${esc(o.nombre)}"><b>${esc(o.letra)}</b> ${esc(o.nombre)}</span>`).join('');
+    const rubrosDe = (t) => [...new Set(LINES.filter((l) => l.tipo === t).map((l) => l.rubro))].sort();
+    const rchips = (t) => rubrosDe(t).map((r) => `<span class="chip ${t === 'MAT' ? 'mat' : ''} ${F.rubros.includes(t + '|' + r) ? 'on' : ''}" data-rubro="${esc(t + '|' + r)}">${esc(r)}</span>`).join('');
+    const tipos = F.tipo === 'ALL' ? ['MO', 'MAT'] : [F.tipo];
+    const rubrosChips = tipos.map((t) => (tipos.length > 1 ? `<span class="chipgrp">${t === 'MO' ? 'MANO DE OBRA' : 'MATERIALES'}</span>` : '') + rchips(t)).join('');
+    const nObr = F.obras.length, nRub = F.rubros.filter((k) => tipos.includes(k.split('|')[0])).length;
+    $('filtros').innerHTML = `
+      <div class="frow">
+        <span><span class="flab">Ver</span> ${seg('tipo', [['MO', 'Mano de obra'], ['MAT', 'Materiales'], ['ALL', 'Ambos']])}</span>
+        <span><span class="flab">Agrupar por</span> ${seg('vista', [['rubro', 'Rubro'], ['obra', 'Obra'], ['persona', F.tipo === 'MAT' ? 'Proveedor' : F.tipo === 'MO' ? 'Contratista' : 'Contratista / proveedor'], ['matriz', 'Matriz rubro × obra'], ['usd', 'US$/m² por obra']])}</span>
+      </div>
+      <div class="frow">
+        <input type="search" id="fq" placeholder="Buscar contratista, proveedor, material, obra…" value="${esc(F.q)}">
+        <span><span class="flab">Pagos desde</span> <input type="date" id="fdesde" value="${esc(F.desde)}"></span>
+        <span><span class="flab">hasta</span> <input type="date" id="fhasta" value="${esc(F.hasta)}"></span>
+        <span><span class="flab">Mostrar</span> <select id="festado">
+          ${[['todos', 'Todo'], ['saldo', 'Con saldo por pagar'], ['excedido', 'Excedidos del presupuesto'], ['sinpres', 'M.O. sin presupuesto cargado'], ['conpagos', 'Solo con pagos']].map(([v, t]) => `<option value="${v}" ${F.estado === v ? 'selected' : ''}>${t}</option>`).join('')}
+        </select></span>
+        ${F.vista === 'matriz' ? `<span><span class="flab">Celda</span> <select id="fmetrica">${[['pagado', 'Pagado'], ['presup', 'Presupuesto'], ['saldo', 'Saldo'], ['pct', '% pagado'], ['m2', 'Pagado $/m²'], ['usdm2', 'Pagado US$/m²']].map(([v, t]) => `<option value="${v}" ${F.metrica === v ? 'selected' : ''}>${t}</option>`).join('')}</select></span>` : ''}
+        <span title="Con qué tipo de cambio se pasan los pesos a dólares"><span class="flab">Dólar</span> <select id="ftc"><option value="obra" ${F.tc === 'obra' ? 'selected' : ''}>el de cada obra (hoja BALANCE)</option><option value="fijo" ${F.tc === 'fijo' ? 'selected' : ''}>uno solo para todas</option></select>${F.tc === 'fijo' ? ` <input type="search" id="ftcfijo" inputmode="decimal" placeholder="ej. 1450" value="${esc(F.tcFijo)}" style="min-width:0;width:90px">` : ''}</span>
+        <button class="chiplink" id="flimpiar">Limpiar filtros</button>
+      </div>
+      <details class="fdet" ${openG.has('#fobras') ? 'open' : ''} data-k="#fobras"><summary>Obras <span class="fsel">${nObr ? nObr + ' elegida' + (nObr > 1 ? 's' : '') : 'todas'}</span>${nObr ? '<button class="chiplink" data-clr="obras">ver todas</button>' : ''}<span class="hint">— marcá una o varias; sin marcar = todas</span></summary><div class="chips">${obrasChips}</div></details>
+      <details class="fdet" ${openG.has('#frubros') ? 'open' : ''} data-k="#frubros"><summary>Rubros <span class="fsel">${nRub ? nRub + ' elegido' + (nRub > 1 ? 's' : '') : 'todos'}</span>${nRub ? '<button class="chiplink" data-clr="rubros">ver todos</button>' : ''}<span class="hint">— sin marcar = todos</span></summary><div class="chips">${rubrosChips}</div></details>`;
+  }
+
+  // ---------- vistas ----------
+  const COLS = [
+    ['letra', 'Obra'], ['persona', ''], ['presup', 'Presupuesto'], ['pagado', 'Pagado'], ['pagadoTot', 'Pagado total'], ['saldo', 'Saldo'], ['pct', '% pagado'], ['m2', '$/m²'], ['usdm2', 'US$/m²'], ['ult', 'Último pago'],
+  ];
+  function sortRows(rows) {
+    const k = F.sort, d = F.dir;
+    const val = (r) => k === 'letra' ? r.letra + r.rubro : k === 'persona' ? fold(r.persona) : k === 'rubro' ? r.rubro : r[k];
+    return rows.slice().sort((a, b) => {
+      const x = val(a), y = val(b);
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return (typeof x === 'string' ? x.localeCompare(y) : x - y) * d;
+    });
+  }
+
+  function detalle(r) {
+    if (r.tipo === 'MO') {
+      if (!r.pagosF.length) return '<span class="dim">Sin pagos en el rango.</span>';
+      const ps = r.pagosF.slice().sort((a, b) => (a.ms ?? 0) - (b.ms ?? 0));
+      let acc = 0;
+      return `${r.notas.length ? `<div class="dim" style="margin-bottom:6px">Notas de la planilla: ${esc(r.notas.join(' · '))}</div>` : ''}
+        <table><tr><th>Fecha</th><th class="num">Monto</th><th class="num">Acumulado</th><th>Nota</th></tr>
+        ${ps.map((p) => { acc += p.monto; return `<tr><td>${p.ms != null ? fD(p.ms) : esc(p.txt) || '<span class="dim">sin fecha</span>'}</td><td class="num">${f$(p.monto)}</td><td class="num dim">${f$(acc)}</td><td class="dim">${esc(p.ms != null ? p.nota : [p.txt, p.nota].filter(Boolean).join(' · '))}</td></tr>`; }).join('')}
+        <tr><td><b>${ps.length} pago${ps.length > 1 ? 's' : ''}</b></td><td class="num"><b>${f$(acc)}</b></td><td></td><td></td></tr></table>`;
+    }
+    if (!r.itemsF.length) return '<span class="dim">La planilla no tiene renglones cargados en este bloque (solo el total).</span>';
+    const dif = r.itemsF === r.items ? r.total - r.sumItems : 0;
+    return `<table><tr><th>Proveedor</th><th>Descripción</th><th class="num">Importe</th></tr>
+      ${r.itemsF.map((i) => `<tr><td>${esc(i.prov) || '<span class="dim">—</span>'}</td><td>${esc(i.desc)}</td><td class="num">${f$(i.monto)}</td></tr>`).join('')}
+      ${Math.abs(dif) > 1 ? `<tr><td colspan="2" class="dim">Diferencia con el total de la planilla</td><td class="num dim">${f$(dif)}</td></tr>` : ''}
+      </table>`;
+  }
+
+  // tabla de líneas de un grupo; "primera" = qué mostrar en la primera columna
+  function tablaGrupo(rows, primera) {
+    const hayMO = rows.some((r) => r.tipo === 'MO');
+    const nPers = F.tipo === 'MAT' ? 'Proveedores' : F.tipo === 'MO' ? 'Contratista' : 'Contratista / proveedores';
+    const cols = COLS.map(([k, t]) => [k, k === 'letra' ? (primera === 'rubro' ? 'Rubro' : 'Obra') : k === 'persona' ? nPers : k === 'pagado' && CF ? 'Pagado en el período' : t])
+      .filter(([k]) => CF || k !== 'pagadoTot')
+      .filter(([k]) => hayMO || !['presup', 'saldo', 'pct', 'ult'].includes(k))
+      .filter(([k]) => !(primera === 'persona-obra' && k === 'persona'));
+    const sk = primera === 'rubro' && F.sort === 'letra' ? 'rubro' : F.sort;
+    const th = cols.map(([k, t]) => `<th class="${['letra', 'persona'].includes(k) ? '' : 'num'} ${(F.sort === k) ? 'sorted' : ''}" data-sort="${k}">${t}${F.sort === k ? (F.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('');
+    let h = `<table class="tbl"><thead><tr>${th}</tr></thead><tbody>`;
+    const ordenadas = sortRows(rows);
+    if (sk === 'rubro') ordenadas.sort((a, b) => F.dir * (a.rubro.localeCompare(b.rubro) || a.tipo.localeCompare(b.tipo)));
+    for (const r of ordenadas) {
+      const abierto = openD.has(r.id);
+      const c1 = primera === 'rubro'
+        ? `${F.tipo === 'ALL' ? tag(r.tipo) : ''}${esc(r.rubro)}`
+        : primera === 'persona-obra'
+          ? `${letraTag(r.letra)}${esc(r.obra)} <span class="dim">· ${F.tipo === 'ALL' ? tag(r.tipo) : ''}${esc(r.rubro)}</span>`
+          : `${letraTag(r.letra)}${esc(r.obra)}${F.tipo === 'ALL' && primera !== 'rubro' ? ' ' + tag(r.tipo) : ''}`;
+      const celdas = {
+        letra: `<td><span class="caret">${abierto ? '▾' : '▸'}</span> ${c1}</td>`,
+        persona: `<td>${esc(r.persona) || '<span class="dim">—</span>'}${r.tipo === 'MO' && r.notas.length && r.presup == null ? `<span class="nota">${esc(r.notas.join(' · '))}</span>` : ''}</td>`,
+        presup: `<td class="num">${r.presup != null ? f$(r.presup) : r.tipo === 'MO' ? '<span class="dim">sin cargar</span>' : '<span class="dim">—</span>'}</td>`,
+        pagado: `<td class="num"><b>${f$(r.pagado)}</b></td>`,
+        pagadoTot: `<td class="num">${f$(r.pagadoTot)}</td>`,
+        saldo: `<td class="num ${clsSaldo(r.saldo)}">${txtSaldo(r.saldo)}</td>`,
+        pct: `<td class="num pc">${fP(r.pct)}${barra(r.pct)}</td>`,
+        m2: `<td class="num dim">${r.m2 != null ? f$(r.m2) : '—'}</td>`,
+        usdm2: `<td class="num" title="${r.tc ? 'T.C. ' + fM(r.tc) + ' · ' + fUS(r.usd) : 'sin tipo de cambio'}">${fUS(r.usdm2)}</td>`,
+        ult: `<td class="num dim">${r.ult != null ? fD(r.ult) : ''}</td>`,
+      };
+      h += `<tr class="ln" data-id="${esc(r.id)}">${cols.map(([k]) => celdas[k]).join('')}</tr>`;
+      if (abierto) h += `<tr class="det"><td colspan="${cols.length}">${detalle(r)}</td></tr>`;
+    }
+    const t = sumar(rows), pd = ponderado(rows);
+    const tot = {
+      letra: `<td>Total (${rows.length})</td>`, persona: '<td></td>',
+      presup: `<td class="num">${t.hayPres ? f$(t.presup) : '—'}</td>`,
+      pagado: `<td class="num">${f$(t.pagado)}</td>`,
+      pagadoTot: `<td class="num">${f$(t.pagadoTot)}</td>`,
+      saldo: `<td class="num ${clsSaldo(t.hayPres ? t.saldo : null)}">${t.hayPres ? txtSaldo(t.saldo) : '—'}</td>`,
+      pct: `<td class="num pc">${fP(t.pct)}${barra(t.pct)}</td>`,
+      m2: `<td class="num" title="Promedio ponderado por m²">${pd.m2 != null ? f$(pd.m2) + '<span class="nota">prom. pond.</span>' : ''}</td>`,
+      usdm2: `<td class="num" title="Suma de US$ / suma de m² de las obras">${pd.usdm2 != null ? fUS(pd.usdm2) + '<span class="nota">prom. pond.</span>' : ''}</td>`,
+      ult: '<td></td>',
+    };
+    h += `<tr class="tot">${cols.map(([k]) => tot[k]).join('')}</tr></tbody></table>`;
+    if (t.pagadoSin > 0 && t.hayPres) h += `<div class="hint" style="margin-top:6px">El % y el saldo se calculan solo sobre lo que tiene presupuesto. Pagado sin presupuesto cargado: ${f$(t.pagadoSin)}.</div>`;
+    return h;
+  }
+
+  function grupos(rows, keyFn, labelFn, sortFn, primera) {
+    const map = new Map();
+    for (const r of rows) {
+      for (const k of [].concat(keyFn(r))) {
+        if (!map.has(k)) map.set(k, []);
+        map.get(k).push(r);
+      }
+    }
+    const lista = [...map.entries()].map(([k, rs]) => ({ k, rs, t: sumar(rs) })).sort(sortFn);
+    if (!lista.length) return '<div class="empty">No hay datos con estos filtros.</div>';
+    return `<div class="tools" style="margin-bottom:8px"><button class="btn" data-all="1">Expandir todo</button><button class="btn" data-all="0">Contraer todo</button><span class="hint">${lista.length} grupo${lista.length > 1 ? 's' : ''} · tocá una fila para ver los pagos o las compras</span></div>` +
+      lista.map(({ k, rs, t }) => {
+        const gk = F.vista + '#' + k;
+        return `<details class="grp" data-k="${esc(gk)}" ${openG.has(gk) ? 'open' : ''}>
+          <summary>
+            <span class="gname">${labelFn(k, rs)}</span>
+            <span class="gv"><small>PRESUPUESTO</small>${t.hayPres ? f$(t.presup) : '—'}</span>
+            <span class="gv"><small>${CF ? 'EN EL PERÍODO' : 'PAGADO'}</small><b>${f$(t.pagado)}</b></span>
+            <span class="gv ${clsSaldo(t.hayPres ? t.saldo : null)}"><small>SALDO</small>${t.hayPres ? (t.saldo < -0.5 ? '−' + f$(-t.saldo).slice(0) : f$(t.saldo)) : '—'}</span>
+            <span class="gv"><small>${CF ? 'PAGADO TOTAL' : F.tipo === 'MAT' ? 'MATERIALES' : 'SIN PRESUP.'}</small>${CF ? f$(t.pagadoTot) : F.tipo === 'MAT' ? f$(t.mat) : t.pagadoSin ? f$(t.pagadoSin) : '—'}</span>
+            <span class="gv"><small>% PAGADO</small>${fP(t.pct)}${barra(t.pct)}</span>
+            <span class="gv" title="Promedio ponderado por m²"><small>US$/m² PROM.</small>${fUS(ponderado(rs).usdm2)}</span>
+          </summary>
+          ${openG.has(gk) ? `<div class="gbody">${tablaGrupo(rs, primera)}</div>` : ''}
+        </details>`;
+      }).join('');
+  }
+
+  function vistaMatriz(rows) {
+    const letras = OBRAS.map((o) => o.letra).filter((l) => rows.some((r) => r.letra === l));
+    const rkey = (r) => r.tipo + '|' + r.rubro;
+    const rks = [...new Set(rows.map(rkey))].sort((a, b) => a.localeCompare(b));
+    if (!rks.length) return '<div class="empty">No hay datos con estos filtros.</div>';
+    const idx = new Map();
+    for (const r of rows) { const k = rkey(r) + '#' + r.letra; if (!idx.has(k)) idx.set(k, []); idx.get(k).push(r); }
+    const m = F.metrica;
+    const celda = (rs, sup) => {
+      if (!rs || !rs.length) return '<td class="c dim">·</td>';
+      const t = sumar(rs);
+      let v, cls = '', sub = '';
+      if (m === 'pagado') { v = fM(t.pagado); if (t.hayPres) { sub = 'pres. ' + fM(t.presup) + (t.pagadoSin > 0 ? ' *' : ''); cls = t.saldo < -0.5 ? 'red' : ''; } }
+      else if (m === 'presup') v = t.hayPres ? fM(t.presup) : '<span class="dim">—</span>';
+      else if (m === 'saldo') { v = t.hayPres ? fM(t.saldo) : '<span class="dim">—</span>'; cls = clsSaldo(t.hayPres ? t.saldo : null); }
+      else if (m === 'pct') { v = fP(t.pct); cls = t.pct == null ? 'dim' : t.pct > 1.0001 ? 'red' : t.pct >= 0.9 ? 'amber' : ''; }
+      else if (m === 'usdm2') v = sup && rs[0].tc ? Math.round(t.usd / sup).toLocaleString('es-AR') : '<span class="dim">—</span>';
+      else v = sup ? fM(t.pagado / sup) : '—';
+      return `<td class="c ${cls}" title="${esc(rs.map((r) => r.persona).filter(Boolean).join(', '))}">${v}${sub ? `<small>${sub}</small>` : ''}</td>`;
+    };
+    const supDe = (l) => (OBRAS.find((o) => o.letra === l) || {}).sup;
+    const promCelda = (rs) => { const p = ponderado(rs), v = m === 'm2' ? p.m2 : p.usdm2; return v != null ? (m === 'm2' ? fM(v) : Math.round(v).toLocaleString('es-AR')) + '<small>prom. pond.</small>' : '—'; };
+    let h = `<div class="hint" style="margin-bottom:6px">${m === 'usdm2' ? 'Celdas en US$ por m². La columna TOTAL es el promedio ponderado por m² de las obras.' : 'Celdas en millones (M) o miles (k).'} ${m === 'pagado' ? 'Debajo, el presupuesto; en rojo si se pasó. * = incluye obras sin presupuesto cargado en ese rubro.' : ''} Tocá un rubro para ver su detalle por obra.</div>
+      <div class="mwrap"><table class="mtx"><thead><tr><th>Rubro</th>${letras.map((l) => `<th title="${esc(nombreObra(l))}">${esc(l)}</th>`).join('')}<th>TOTAL</th></tr></thead><tbody>`;
+    for (const k of rks) {
+      const [t, rub] = k.split('|');
+      const all = rows.filter((r) => rkey(r) === k);
+      const tt = sumar(all);
+      let tot;
+      if (m === 'm2' || m === 'usdm2') tot = promCelda(all);
+      else tot = celda(all).replace(/^<td[^>]*>|<\/td>$/g, '');
+      h += `<tr><th data-rk="${esc(k)}">${F.tipo === 'ALL' ? tag(t) : ''}${esc(rub)}</th>${letras.map((l) => celda(idx.get(k + '#' + l), supDe(l))).join('')}<td class="tc">${tot}</td></tr>`;
+    }
+    const totCol = (l) => celda(rows.filter((r) => r.letra === l), supDe(l));
+    h += `<tr class="tot"><th>TOTAL</th>${letras.map(totCol).join('')}<td class="tc">${m === 'm2' || m === 'usdm2' ? promCelda(rows) : celda(rows).replace(/^<td[^>]*>|<\/td>$/g, '')}</td></tr>`;
+    return h + '</tbody></table></div>';
+  }
+
+  // ---------- US$/m² por obra + promedio ponderado por superficie ----------
+  function vistaUSD(rows) {
+    const por = new Map();
+    for (const r of rows) {
+      if (!por.has(r.letra)) por.set(r.letra, { letra: r.letra, obra: r.obra, sup: r.sup, tc: r.tc, pesos: 0, mo: 0, mat: 0 });
+      const o = por.get(r.letra);
+      o.pesos += r.pagadoTot;
+      if (r.tipo === 'MO') o.mo += r.pagadoTot; else o.mat += r.pagadoTot;
+    }
+    const lista = [...por.values()].map((o) => {
+      const u = (p) => (o.tc && o.sup ? p / o.tc / o.sup : null);
+      return Object.assign(o, { usd: o.tc ? o.pesos / o.tc : null, usdm2: u(o.pesos), moM2: u(o.mo), matM2: u(o.mat), excl: F.exclProm.includes(o.letra) });
+    });
+    if (!lista.length) return '<div class="empty">No hay datos con estos filtros.</div>';
+    const k = F.sortU, d = F.dirU;
+    lista.sort((a, b) => {
+      const x = a[k], y = b[k];
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return (typeof x === 'string' ? x.localeCompare(y) : x - y) * d;
+    });
+    const pd = ponderado(rows);
+    const max = Math.max(...lista.map((o) => o.usdm2 || 0), pd.usdm2 || 0) || 1;
+    const amb = F.tipo === 'ALL';
+    const cols = [['letra', 'Obra'], ['sup', 'm²'], ['tc', 'T.C. prom.'], ['pesos', 'Gastado $'], ['usd', 'Gastado US$']]
+      .concat(amb ? [['moM2', 'M.O. US$/m²'], ['matM2', 'MAT US$/m²']] : [])
+      .concat([['usdm2', amb ? 'TOTAL US$/m²' : 'US$/m²'], ['bar', ''], ['prom', 'En el promedio']]);
+    const th = cols.map(([c, t]) => `<th class="${c === 'letra' || c === 'bar' ? '' : 'num'} ${F.sortU === c ? 'sorted' : ''}" ${['bar', 'prom'].includes(c) ? '' : `data-sortu="${c}"`}>${t}${F.sortU === c ? (F.dirU > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('');
+    const barU = (v) => v == null ? '' : `<div class="bar ubar"><div class="bar-f" style="width:${(v / max * 100).toFixed(1)}%"></div>${pd.usdm2 ? `<i class="avg" style="left:${(pd.usdm2 / max * 100).toFixed(1)}%"></i>` : ''}</div>`;
+    let h = `<div class="hint" style="margin-bottom:8px">Gasto de cada obra pasado a dólares con ${F.tc === 'fijo' ? 'el tipo de cambio fijo elegido' : 'su propio tipo de cambio promedio (pesos ÷ dólares comprados, hoja BALANCE)'} y dividido por su superficie. Respeta los filtros de arriba: si elegís un rubro, es el US$/m² de ese rubro. La línea amarilla en las barras es el promedio ponderado.</div>
+      <div style="overflow-x:auto"><table class="tbl usdt"><thead><tr>${th}</tr></thead><tbody>`;
+    for (const o of lista) {
+      const c = {
+        letra: `<td>${letraTag(o.letra)}${esc(o.obra)}</td>`,
+        sup: `<td class="num">${o.sup ? o.sup.toLocaleString('es-AR') : '<span class="red">sin m²</span>'}</td>`,
+        tc: `<td class="num dim">${o.tc ? '$ ' + Math.round(o.tc).toLocaleString('es-AR') : '<span class="amber">sin dólares</span>'}</td>`,
+        pesos: `<td class="num">${f$(o.pesos)}</td>`,
+        usd: `<td class="num">${fUS(o.usd)}</td>`,
+        moM2: `<td class="num">${fUS(o.moM2)}</td>`,
+        matM2: `<td class="num">${fUS(o.matM2)}</td>`,
+        usdm2: `<td class="num"><b>${fUS(o.usdm2)}</b></td>`,
+        bar: `<td style="min-width:140px">${barU(o.usdm2)}</td>`,
+        prom: `<td class="num"><input type="checkbox" class="exclp" data-l="${esc(o.letra)}" ${o.excl ? '' : 'checked'} ${o.usdm2 ? '' : 'disabled'}></td>`,
+      };
+      h += `<tr class="${o.excl ? 'excl' : ''}">${cols.map(([x]) => c[x]).join('')}</tr>`;
+    }
+    const inc = lista.filter((o) => !o.excl && o.usdm2);
+    const sum = (f) => inc.reduce((s, o) => s + (o[f] || 0), 0);
+    const tc = pd.usd ? sum('pesos') / pd.usd : null;
+    const fila = {
+      letra: `<td>Promedio ponderado por m²<span class="nota">${pd.n} obra${pd.n !== 1 ? 's' : ''} · suma de US$ ÷ suma de m²</span></td>`,
+      sup: `<td class="num">${pd.sup.toLocaleString('es-AR')}</td>`,
+      tc: `<td class="num dim">${tc ? '$ ' + Math.round(tc).toLocaleString('es-AR') : ''}</td>`,
+      pesos: `<td class="num">${f$(sum('pesos'))}</td>`,
+      usd: `<td class="num">${fUS(pd.usd)}</td>`,
+      moM2: `<td class="num">${pd.sup ? fUS(inc.reduce((s, o) => s + (o.moM2 || 0) * o.sup, 0) / pd.sup) : '—'}</td>`,
+      matM2: `<td class="num">${pd.sup ? fUS(inc.reduce((s, o) => s + (o.matM2 || 0) * o.sup, 0) / pd.sup) : '—'}</td>`,
+      usdm2: `<td class="num" style="color:var(--warn)">${fUS(pd.usdm2)}</td>`,
+      bar: '<td></td>', prom: '<td></td>',
+    };
+    h += `<tr class="tot">${cols.map(([x]) => fila[x]).join('')}</tr>`;
+    h += `<tr class="tot simple"><td colspan="${cols.findIndex(([x]) => x === 'usdm2')}" class="dim">Promedio simple (sin ponderar), como referencia</td><td class="num dim">${fUS(pd.simple)}</td><td colspan="2"></td></tr>`;
+    h += '</tbody></table></div>';
+    const sinTc = lista.filter((o) => !o.tc), exc = lista.filter((o) => o.excl);
+    h += `<div class="hint" style="margin-top:8px;line-height:1.6">Ponderar por m² = cada obra pesa según su tamaño (una obra de 300 m² pesa el doble que una de 150 m²).
+      ${sinTc.length ? `<br><span class="amber">Sin dólares cargados en la hoja BALANCE, quedan fuera: ${sinTc.map((o) => esc(o.letra)).join(', ')}.</span> Elegí «Dólar: uno solo para todas» para incluirlas con un tipo de cambio fijo.` : ''}
+      ${exc.length ? `<br>Excluidas del promedio a mano: ${exc.map((o) => esc(o.letra)).join(', ')}.` : ''}
+      <br>Ojo: el gasto de una obra que recién empieza da un US$/m² bajo porque todavía no gastó todo. Para comparar costos finales, destildá las obras poco avanzadas.</div>`;
+    return h;
+  }
+
+  function render() {
+    const { rows, conFecha } = filtrar();
+    CF = conFecha;
+    const t = sumar(rows);
+    const k = (l, v, s, cls) => `<div class="kpi ${cls || ''}"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div>${s ? `<div class="kpi-s">${s}</div>` : ''}</div>`;
+    let kp = '';
+    if (F.tipo !== 'MAT' && conFecha) {
+      const mo = rows.filter((r) => r.tipo === 'MO');
+      const nP = mo.reduce((s, r) => s + r.pagosF.length, 0), nC = new Set(mo.map((r) => fold(r.persona))).size;
+      kp += k('M.O. PAGADA EN EL PERÍODO', f$(t.mo), `${nP} pago${nP !== 1 ? 's' : ''} a ${nC} contratista${nC !== 1 ? 's' : ''}`, 'main');
+      kp += k('PRESUPUESTO DE ESOS RUBROS', f$(t.presup), 'pagado total ' + f$(t.pagadoP) + ' (' + fP(t.pct) + ')');
+    } else if (F.tipo !== 'MAT') {
+      kp += k('PRESUPUESTO M.O.', f$(t.presup), 'lo cargado en las planillas', 'main');
+      kp += k('PAGADO (CON PRESUPUESTO)', f$(t.pagadoP), fP(t.pct) + ' del presupuesto');
+    }
+    if (F.tipo !== 'MAT') {
+      kp += k(t.saldo < -0.5 ? 'EXCEDIDO' : 'SALDO POR PAGAR', f$(Math.abs(t.saldo)), (() => { const ex = rows.filter((r) => r.saldo != null && r.saldo < -0.5); return ex.length ? `${ex.length} rubro${ex.length > 1 ? 's' : ''} excedido${ex.length > 1 ? 's' : ''}: ${f$(-ex.reduce((s, r) => s + r.saldo, 0))}` : 'ningún rubro excedido'; })(), t.saldo < -0.5 ? 'bad' : '');
+      kp += k('M.O. SIN PRESUPUESTO', f$(t.pagadoSin), 'pagado en rubros sin presupuesto cargado');
+    }
+    if (F.tipo !== 'MO') kp += k('MATERIALES', f$(t.mat), conFecha ? 'las compras no tienen fecha: no se filtran por rango' : 'gastado según las planillas', 'mat');
+    if (F.tipo === 'ALL') kp += k('TOTAL PAGADO', f$(t.pagado), 'mano de obra + materiales');
+    const pd = ponderado(rows);
+    kp += k('US$/m² PROMEDIO PONDERADO', fUS(pd.usdm2), pd.n ? `${pd.n} obra${pd.n !== 1 ? 's' : ''} · ${Math.round(pd.sup).toLocaleString('es-AR')} m² · ${fUS(pd.usd)}` : 'sin obras con dólares', 'usd');
+    $('kpis').innerHTML = kp;
+
+    const av = [];
+    const falt = OBRAS.filter((o) => o.faltan && o.faltan.length);
+    if (falt.length) av.push('Planillas sin alguna hoja esperada: ' + falt.map((o) => o.letra + ' (' + o.faltan.join(', ') + ')').join(' · '));
+    if (F.tipo !== 'MO' && conFecha) av.push('Filtro de fechas activo: se aplica a los pagos de mano de obra. Las compras de materiales en las planillas no llevan fecha, así que se muestran completas.');
+    if (F.tc === 'fijo' && !tcFijo()) av.push('Elegiste un tipo de cambio único pero no cargaste el valor: escribilo al lado de «Dólar» para ver los US$.');
+    $('avisos').innerHTML = av.map((a) => `<div class="aviso">${esc(a)}</div>`).join('');
+
+    let h;
+    if (F.vista === 'matriz') h = vistaMatriz(rows);
+    else if (F.vista === 'usd') h = vistaUSD(rows);
+    else if (F.vista === 'obra') {
+      h = grupos(rows, (r) => r.letra, (l) => `${letraTag(l)}${esc(nombreObra(l))}`, (a, b) => a.k.localeCompare(b.k), 'rubro');
+    } else if (F.vista === 'persona') {
+      // materiales: un proveedor por renglón de compra
+      const exp = [];
+      for (const r of rows) {
+        if (r.tipo === 'MO') { exp.push(Object.assign({}, r, { pkey: (r.persona || '(sin nombre)').toUpperCase().replace(/\s+/g, ' ') })); continue; }
+        const porProv = new Map();
+        for (const i of r.itemsF) { const p = (i.prov || '(sin proveedor)').toUpperCase().replace(/\s+/g, ' '); if (!porProv.has(p)) porProv.set(p, []); porProv.get(p).push(i); }
+        for (const [p, its] of porProv) {
+          const pag = its.reduce((s, i) => s + i.monto, 0);
+          exp.push(Object.assign({}, r, { id: r.id + '|' + p, pkey: p, persona: p, itemsF: its, items: its, total: pag, sumItems: pag, pagado: pag, pagadoTot: pag, m2: r.sup ? pag / r.sup : null, usd: r.tc ? pag / r.tc : null, usdm2: r.tc && r.sup ? pag / r.tc / r.sup : null }));
+        }
+      }
+      h = grupos(exp, (r) => r.pkey, (p, rs) => `${esc(p)} <span class="gsub">· ${new Set(rs.map((r) => r.letra)).size} obra${new Set(rs.map((r) => r.letra)).size > 1 ? 's' : ''} · ${[...new Set(rs.map((r) => r.rubro))].slice(0, 3).map(esc).join(', ')}</span>`,
+        (a, b) => b.t.pagado - a.t.pagado, 'persona-obra');
+    } else {
+      h = grupos(rows, (r) => r.tipo + '|' + r.rubro, (k) => { const [tp, rb] = k.split('|'); return `${F.tipo === 'ALL' ? tag(tp) : ''}${esc(rb)}`; },
+        (a, b) => a.k.localeCompare(b.k), 'obra');
+    }
+    $('vista').innerHTML = h;
+    $('foot').innerHTML = `${OBRAS.length} obras: ${OBRAS.map((o) => esc(o.letra)).join(' ')}. Datos de Nitago Gestión (lo migrado de las planillas más lo cargado en la app). Los rubros con nombres distintos se unifican (PINTOR = PINTURA, REVOQUE = REVOQUES, PROYECTO…, COLEGIO…).`;
+  }
+
+  // ---------- eventos ----------
+  const F_IDS = { fq: 'q', fdesde: 'desde', fhasta: 'hasta', festado: 'estado', fmetrica: 'metrica', ftc: 'tc', ftcfijo: 'tcFijo' };
+  let qTimer = null;
+  document.addEventListener('input', (e) => {
+    const k = F_IDS[e.target.id];
+    if (!k) return;
+    F[k] = e.target.value; saveF();
+    if (k === 'tc') { pintarFiltros(); render(); return; }
+    if (k === 'q' || k === 'tcFijo') { clearTimeout(qTimer); qTimer = setTimeout(render, 250); } else render();
+  });
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    const segB = t.closest('.seg button');
+    if (segB) {
+      const name = segB.parentElement.dataset.f; F[name] = segB.dataset.v;
+      if (name === 'vista') { F.sort = 'letra'; F.dir = 1; }
+      saveF(); pintarFiltros(); render(); return;
+    }
+    const clr = t.closest('[data-clr]');
+    if (clr) { e.preventDefault(); F[clr.dataset.clr] = []; saveF(); pintarFiltros(); render(); return; }
+    const ch = t.closest('.chip');
+    if (ch) {
+      const [arr, v] = ch.dataset.obra != null ? ['obras', ch.dataset.obra] : ['rubros', ch.dataset.rubro];
+      const i = F[arr].indexOf(v); if (i >= 0) F[arr].splice(i, 1); else F[arr].push(v);
+      saveF(); pintarFiltros(); render(); return;
+    }
+    if (t.id === 'flimpiar') { const keep = { tipo: F.tipo, vista: F.vista }; F = Object.assign({}, DEF, keep); saveF(); pintarFiltros(); render(); return; }
+    if (t.classList && t.classList.contains('exclp')) {
+      const l = t.dataset.l, i = F.exclProm.indexOf(l);
+      if (t.checked && i >= 0) F.exclProm.splice(i, 1); else if (!t.checked && i < 0) F.exclProm.push(l);
+      saveF(); render(); return;
+    }
+    const thu = t.closest('th[data-sortu]');
+    if (thu) { const k = thu.dataset.sortu; if (F.sortU === k) F.dirU = -F.dirU; else { F.sortU = k; F.dirU = k === 'letra' ? 1 : -1; } saveF(); render(); return; }
+    const th = t.closest('th[data-sort]');
+    if (th) {
+      const k = th.dataset.sort;
+      if (F.sort === k) F.dir = -F.dir; else { F.sort = k; F.dir = ['letra', 'persona'].includes(k) ? 1 : -1; }
+      saveF(); render(); return;
+    }
+    const ln = t.closest('tr.ln');
+    if (ln) { const id = ln.dataset.id; if (openD.has(id)) openD.delete(id); else openD.add(id); render(); return; }
+    const all = t.closest('[data-all]');
+    if (all) {
+      document.querySelectorAll('#vista details.grp').forEach((d) => { if (all.dataset.all === '1') openG.add(d.dataset.k); else openG.delete(d.dataset.k); });
+      render(); return;
+    }
+    const rk = t.closest('th[data-rk]');
+    if (rk) { F.rubros = [rk.dataset.rk]; F.vista = 'rubro'; openG.add('rubro#' + rk.dataset.rk); saveF(); pintarFiltros(); render(); window.scrollTo(0, 0); }
+  });
+  // abrir/cerrar grupos: se recuerda para que la actualización automática no los cierre
+  document.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!d.matches || !d.matches('details[data-k]')) return;
+    const k = d.dataset.k, was = openG.has(k);
+    if (d.open) openG.add(k); else openG.delete(k);
+    if (d.classList.contains('grp') && d.open && !was) render();
+  }, true);
+
+  // ---------- exportar CSV (separador ; y coma decimal, para Excel en castellano) ----------
+  $('bCsv').addEventListener('click', () => {
+    const { rows } = filtrar();
+    const n = (v) => v == null ? '' : String(Math.round(v * 100) / 100).replace('.', ',');
+    const c = (s) => '"' + String(s ?? '').replace(/"/g, '""') + '"';
+    const lines = [['Tipo', 'Letra', 'Obra', 'Rubro', 'Contratista / proveedores', 'Presupuesto', 'Pagado', 'Saldo', '% pagado', 'Superficie m2', 'Pagado $/m2', 'Tipo de cambio', 'Pagado US$', 'US$/m2', 'Ultimo pago'].join(';')];
+    for (const r of sortRows(rows)) lines.push([c(r.tipo === 'MO' ? 'Mano de obra' : 'Materiales'), c(r.letra), c(r.obra), c(r.rubro), c(r.persona), n(r.presup), n(r.pagado), n(r.saldo), r.pct == null ? '' : n(r.pct * 100), n(r.sup), n(r.m2), n(r.tc), n(r.usd), n(r.usdm2), r.ult != null ? fD(r.ult) : ''].join(';'));
+    const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'control_rubros_' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $('bPrint').addEventListener('click', () => window.print());
+
+  window.ControlRubros = { cargar };
+})();
+</script>
+
+<script>
+</script>
+<script>
+// Datos desde Nitago Gestión (la ventana que contiene esta página)
+(function () {
+  function recibir(ev) {
+    if (ev.origin !== location.origin || !ev.data || ev.data.tipo !== 'nitago-rubros') return;
+    window.ControlRubros.cargar(ev.data.obras);
+    document.getElementById('drop').classList.add('hide');
+    document.getElementById('app').classList.remove('hide');
+    ['bCsv', 'bPrint'].forEach(function (id) { document.getElementById(id).classList.remove('hide'); });
+    document.getElementById('actualizado').textContent = 'Datos al ' + new Date().toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+  window.addEventListener('message', recibir);
+  if (window.parent !== window) window.parent.postMessage({ tipo: 'nitago-rubros-listo' }, location.origin);
+})();
+</script>
+</body></html>
