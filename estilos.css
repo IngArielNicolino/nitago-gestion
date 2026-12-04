@@ -413,3 +413,10 @@ details.sin-mov .chips-rubros { margin-top: .4rem; }
   .acc-obra .plegar { margin-left: 0; }
 }
 .etq-bono { display: inline-block; background: var(--acento); color: #fff; font-size: .68rem; font-weight: 700; padding: 0 .35rem; border-radius: 3px; margin-right: .25rem; vertical-align: 1px; }
+
+/* Próximos ingresos: resumen mes a mes y detalle por mes */
+.px-resumen td.px-mes { white-space: nowrap; }
+.px-mesdet header { flex-wrap: wrap; gap: .2rem .6rem; }
+.px-mesdet header b { text-align: right; margin-left: auto; }
+@media (max-width: 600px) { .px-resumen .px-cob { display: none; } .px-resumen table { font-size: .8rem; } .px-resumen td, .px-resumen th { padding: .3rem .35rem; } }
+.px-resumen small.suave { color: var(--suave); }
