@@ -412,3 +412,4 @@ details.sin-mov .chips-rubros { margin-top: .4rem; }
   table.planilla-obra td { padding: .28rem .3rem; }
   .acc-obra .plegar { margin-left: 0; }
 }
+.etq-bono { display: inline-block; background: var(--acento); color: #fff; font-size: .68rem; font-weight: 700; padding: 0 .35rem; border-radius: 3px; margin-right: .25rem; vertical-align: 1px; }
