@@ -121,6 +121,7 @@ tr.arqueo td { background: color-mix(in srgb, var(--aviso) 8%, var(--panel)); }
 .modal footer { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; position: sticky; bottom: 0; background: var(--panel); padding: .6rem 0 .2rem; }
 .campos { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem .7rem; }
 .campo { grid-column: span 4; display: flex; flex-direction: column; gap: .2rem; }
+.campo[hidden] { display: none; }
 .campo.medio, .check.medio { grid-column: span 2; } .campo.cuarto { grid-column: span 1; }
 .campo span { font-size: .82rem; color: var(--suave); }
 .campo small { color: var(--suave); font-size: .76rem; }
