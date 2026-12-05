@@ -3210,9 +3210,9 @@ async function publicarTotalesObra() {
       if (!wk || !state.weeks || !state.weeks[wk]) continue;
       const { obraMap, sinObra, wd } = calcTotalesObra(wk);
       if (!wd || !wd.endDate) continue;
-      const f = new Date(wd.endDate); f.setDate(f.getDate() - 1); // la semana termina el sábado: viernes = fin − 1
-      const p = n => String(n).padStart(2, '0');
-      const viernes = f.getFullYear() + '-' + p(f.getMonth() + 1) + '-' + p(f.getDate());
+      // viernes de pago = el viernes del fin de semana (a mediodía UTC: no depende del huso horario del equipo)
+      const f = new Date(wd.endDate + 'T12:00:00Z'); f.setUTCDate(f.getUTCDate() - ((f.getUTCDay() + 2) % 7));
+      const viernes = f.toISOString().slice(0, 10);
       const filas = {};
       Object.entries(obraMap).forEach(([obra, v]) => { const m = Math.round(v.total); if (m > 0) filas[obra] = m; });
       const body = JSON.stringify({ semana: wk, viernes, filas, sinObra: Math.round(sinObra.total), actualizado: Date.now() });
