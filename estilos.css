@@ -453,3 +453,11 @@ details.sin-mov .chips-rubros { margin-top: .4rem; }
   .kpi { padding: .55rem .65rem; } .kpi b { font-size: 1.05rem; overflow-wrap: anywhere; } .kpi span, .kpi small { font-size: .74rem; }
 }
 @media print { .g-globo { display: none; } }
+
+/* Acciones de la obra: en el celular quedan detrás de «⋯ Acciones» (la carpeta siempre a mano) */
+.acc-cab .solo-cel { display: none; }
+@media (max-width: 600px) {
+  .acc-cab .solo-cel { display: inline-flex; }
+  .acc-cab > :not(.solo-cel):not(.siempre) { display: none; }
+  .acc-cab.abierta > :not(.solo-cel):not(.nada) { display: inline-flex; }
+}
