@@ -483,3 +483,8 @@ details.sin-mov .chips-rubros { margin-top: .4rem; }
 main.ver { margin: 0 auto; max-width: 1100px; min-height: 100vh; }
 main.ver .bloques-mat + h2 { margin-top: 1.4rem; }
 .link-compartido { width: 100%; font-size: .85rem; padding: .5rem; border: 1px solid var(--borde); border-radius: 6px; background: #f4f6f9; word-break: break-all; }
+/* Ajustes → Rubros y contratistas */
+.lista-rubro { background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: .45rem .7rem; margin: .35rem 0; }
+.lista-rubro > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: .2rem .6rem; align-items: baseline; }
+.lista-rubro > summary small { color: var(--suave); }
+.lista-rubro .acciones-lista { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0; }
