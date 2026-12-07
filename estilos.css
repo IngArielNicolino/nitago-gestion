@@ -167,6 +167,14 @@ table.carga input.n { text-align: right; }
 table.carga td:nth-child(1) { width: 140px; } table.carga td:nth-child(2) { width: 70px; } table.carga td:nth-child(3) { width: 150px; }
 table.carga td:nth-child(7) { width: 130px; } table.carga td:nth-child(8) { width: 110px; }
 tr.con-error td { background: color-mix(in srgb, var(--neg) 10%, var(--panel)); }
+/* Agenda de pagos del viernes: misma planilla + botones Pagado / quitar */
+table.carga.agenda { min-width: 1080px; }
+table.carga.agenda td:nth-child(4) select { min-width: 8.5rem; }
+table.carga.agenda td:nth-child(1) { width: 1%; } table.carga.agenda td:nth-child(2) { width: 140px; } table.carga.agenda td:nth-child(3) { width: 70px; }
+table.carga.agenda td:nth-child(4) { width: 150px; } table.carga.agenda td:nth-child(7) { width: auto; } table.carga.agenda td:nth-child(8) { width: 130px; } table.carga.agenda td:nth-child(9) { width: 110px; }
+table.carga td.acc-fila { white-space: nowrap; width: 1%; }
+.tabla-scroll table.carga tr.con-error td { background: color-mix(in srgb, var(--neg) 18%, #dfe7f0); }
+.agenda-total { margin: .3rem 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; }
 /* materiales por rubro (como la hoja MATERIALES del Excel) */
 .bloques-mat { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: .8rem; align-items: start; }
 @media (max-width: 560px) { .bloques-mat { grid-template-columns: 1fr; } }
