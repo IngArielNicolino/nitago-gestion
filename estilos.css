@@ -506,3 +506,7 @@ main.ver .bloques-mat + h2 { margin-top: 1.4rem; }
 .lista-rubro > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: .2rem .6rem; align-items: baseline; }
 .lista-rubro > summary small { color: var(--suave); }
 .lista-rubro .acciones-lista { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0; }
+/* Bonos de fin de año (Asistencia → Bonos) */
+.form-bonos { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: .8rem; margin: .6rem 0; }
+.form-bonos .acciones { margin-top: .6rem; }
+.tabla-bonos input.monto-bono { width: 7.5rem; text-align: right; }

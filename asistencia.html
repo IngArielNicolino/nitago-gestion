@@ -101,6 +101,7 @@ tr.worker-row:hover td{border-bottom-color:#dbeafe}
 .amt-neto{font-weight:800;color:#059669}
 .amt-neto.neg{color:#dc2626}
 .amt-vales{color:#d97706}
+.bono-tag{font-size:10px;font-weight:700;color:#be185d;white-space:nowrap}
 .amt-deuda{color:#dc2626}
 .amt-prest{color:#2563eb}
 .amt-0{color:#cbd5e1}
@@ -1140,6 +1141,34 @@ function defaultExtras() {
 // ({"s37": 25000}) y rige desde esa semana hasta que se cambie, así un aumento no
 // altera las semanas ya pagadas. Vive fuera de weeks[].extras porque varias
 // rutinas rearman extras desde cero y lo borrarían.
+// Bonos (vacaciones, Navidad, Año nuevo…): los carga la app (Asistencia → Bonos) en
+// state.bonos = { s52: { id12: { navidad: 50000, vacaciones: 80000 } } }. Se suman al total y al neto
+// del trabajador esa semana y se reparten como mano de obra entre sus obras.
+const NOMBRES_BONO = { vacaciones: 'Vacaciones', navidad: 'Navidad', anionuevo: 'Año nuevo' };
+function bonosItems(weekNum, wid) {
+  const b = state.bonos && state.bonos['s' + weekNum] && state.bonos['s' + weekNum]['id' + wid];
+  if (!b || typeof b !== 'object') return [];
+  return Object.entries(b).map(([k, v]) => [NOMBRES_BONO[k] || k, parseFloat(v) || 0]).filter(([, v]) => v > 0);
+}
+function bonosDe(weekNum, wid) { return bonosItems(weekNum, wid).reduce((a, [, v]) => a + v, 0); }
+function bonosTexto(weekNum, wid) { return bonosItems(weekNum, wid).map(([k, v]) => k + ' ' + fmtAlways(v)).join(' · '); }
+// Lo que cobra Sergio (monto fijo) esa semana, con sus bonos; null si esa semana cobraba por días
+function sergioPago(weekNum) {
+  const f = sergioFijo(weekNum); if (f === null) return null;
+  const w = sergioWorker(); return f + (w ? bonosDe(weekNum, w.id) : 0);
+}
+// Obras donde se carga el bono de un trabajador: las de esa semana según sus días; si no trabajó (vacaciones),
+// las de la última semana anterior en que trabajó. Devuelve { obra: fracción } ('' = sin obra).
+function repartoBono(weekNum, wid) {
+  for (let wk = weekNum; wk >= weekNum - 8; wk--) {
+    if (!state.weeks || !state.weeks[wk]) continue;
+    const d = (state.weeks[wk].workers || {})[wid] || {}; const rep = {}; let tot = 0; // sin getWorkerData: no crear datos en semanas viejas
+    (d.days || []).forEach(x => { const m = parseFloat(x && x.m) || 0; if (m > 0) { const o = ((x.o || '') + '').toUpperCase().trim(); rep[o] = (rep[o] || 0) + m; tot += m; } });
+    if (tot > 0) { Object.keys(rep).forEach(k => { rep[k] /= tot; }); return rep; }
+  }
+  return { '': 1 };
+}
+
 function getPrecioCig(weekNum) {
   const map = (state.cigPrecios && typeof state.cigPrecios === 'object') ? state.cigPrecios : {};
   let best = -1, precio = 0;
@@ -1208,7 +1237,8 @@ function calcWorker(wid, weekNum) {
   const jornal = getJornal(workerCat(w, weekNum), weekNum);
   const wd = getWorkerData(weekNum, wid);
   const dias = wd.days.reduce((s,d) => s + (parseFloat(d.m)||0), 0);
-  const total = jornal * dias;
+  const bonos = bonosDe(weekNum, wid);
+  const total = jornal * dias + bonos;
   const vales = parseFloat(wd.vales) || 0;
   const descDeuda = parseFloat(wd.descDeuda) || 0;
   const prestDeuda = parseFloat(wd.prestDeuda) || 0;
@@ -1217,7 +1247,7 @@ function calcWorker(wid, weekNum) {
   const cigCant = parseFloat(wd.cigarrillos) || 0;
   const cigMonto = cigCant * getPrecioCig(weekNum);
   const neto = total - vales - descDeuda + prestDeuda - cigMonto;
-  return { dias, total, vales, descDeuda, prestDeuda, deudaAnt, deudaNueva, cigCant, cigMonto, neto };
+  return { dias, total, bonos, vales, descDeuda, prestDeuda, deudaAnt, deudaNueva, cigCant, cigMonto, neto };
 }
 
 // ─────────────────────────────────────────────
@@ -1356,7 +1386,7 @@ function renderTable() {
       <td class="amt ${c.deudaAnt > 0 ? 'amt-deuda' : 'amt-0'}">${c.deudaAnt > 0 ? fmt(c.deudaAnt) : '—'}</td>
       ${daysCells}
       <td class="amt" style="font-weight:700">${c.dias > 0 ? c.dias.toLocaleString('es-AR', {maximumFractionDigits:2}) : '—'}</td>
-      <td class="amt amt-total">${c.total > 0 ? fmt(c.total) : '—'}</td>
+      <td class="amt amt-total"${c.bonos > 0 ? ` title="Incluye ${bonosTexto(weekNum, w.id)}"` : ''}>${c.total > 0 ? fmt(c.total) : '—'}${c.bonos > 0 ? `<div class="bono-tag">🎁 ${fmt(c.bonos)}</div>` : ''}</td>
       <td class="amt" onclick="event.stopPropagation()" style="cursor:default">
         <input class="vales-inp" type="text" inputmode="numeric" value="${fmtMoneyVal(c.vales)}" placeholder="$ 0" title="Vales / adelantos de la semana (Enter: siguiente)" oninput="onValesInline(${w.id},this)" onblur="flushInlineSave()" onkeydown="inlineKey(event,this)">
       </td>
@@ -1407,7 +1437,7 @@ function updateStats() {
     else sEl.placeholder = '$ 0';
   }
   const sdEl = document.getElementById('st-sergio-deuda');
-  if (sdEl) { const sp = sergioFijo(weekNum) !== null ? sergioPrest(weekNum) : null; sdEl.textContent = sp && sp.deudaNueva > 0 ? 'Deuda ' + fmtAlways(sp.deudaNueva) : ''; }
+  if (sdEl) { const sp = sergioFijo(weekNum) !== null ? sergioPrest(weekNum) : null; sdEl.textContent = (sp && sp.deudaNueva > 0 ? 'Deuda ' + fmtAlways(sp.deudaNueva) : '') + (sp && sp.id !== null && bonosDe(weekNum, sp.id) > 0 ? (sp.deudaNueva > 0 ? ' · ' : '') + '+ ' + bonosTexto(weekNum, sp.id) : ''); }
 
   // Sync extras fields from saved state
   const ex = getWeekData(weekNum).extras;
@@ -1574,7 +1604,8 @@ function recalcModal() {
   for (let i=0; i<7; i++) {
     dias += getDmValue(i);
   }
-  const total = jornal * dias;
+  const bonos = bonosDe(state.currentWeek, editingWorkerId);
+  const total = jornal * dias + bonos;
   const vales = parseMoney(document.getElementById('f-vales').value);
   const descDeuda = parseMoney(document.getElementById('f-desc').value);
   const prestDeuda = parseMoney(document.getElementById('f-prest').value);
@@ -1597,7 +1628,7 @@ function recalcModal() {
   box.classList.toggle('neg', neto < 0);
   document.getElementById('modal-neto-val').textContent = fmtAlways(neto);
   document.getElementById('modal-neto-detail').textContent =
-    `Total ${fmtAlways(total)} · Vales ${fmtAlways(vales)} · Desc.Deuda ${fmtAlways(descDeuda)}` +
+    `Total ${fmtAlways(total)}` + (bonos > 0 ? ` (incluye ${bonosTexto(state.currentWeek, editingWorkerId)})` : '') + ` · Vales ${fmtAlways(vales)} · Desc.Deuda ${fmtAlways(descDeuda)}` +
     (cigMonto > 0 ? ` · Cigarrillos ${fmtAlways(cigMonto)}` : '');
 }
 
@@ -1896,7 +1927,7 @@ function exportResumen() {
   });
   // Sergio, Mauro, Combustible V1 y V2 no van en una obra: se reparten en partes iguales entre las obras
   // activas (las que tienen trabajadores esa semana). Si no hubiera ninguna, se listan como siempre.
-  const sf = sergioFijo(weekNum);
+  const sf = sergioPago(weekNum);
   const sp = sf !== null ? sergioPrest(weekNum) : { prest: 0, desc: 0, deudaNueva: 0 };
   const workersSinFijos = todos.filter(w => !esFijo(w));
   const hayActivas = workersSinFijos.some(w => {
@@ -3018,7 +3049,7 @@ function calcAentregar(weekNum, comb, comb2, fact, entregada) {
     const cv = calcWorker(w.id, weekNum);
     base += cv.total - cv.descDeuda + cv.prestDeuda;
   });
-  const sfv = sergioFijo(weekNum);
+  const sfv = sergioPago(weekNum);
   const sp = sfv !== null ? sergioPrest(weekNum) : null;
   return base + comb + comb2 + fact - entregada + (sfv || 0) + (sp ? sp.prest - sp.desc : 0);
 }
@@ -3140,7 +3171,7 @@ function promediarObras(obraMap) {
 function setObrasPromedio(v) { state.obrasPromedio = String(v || '').toUpperCase(); saveState(); openTotalObras(); }
 // Sergio (monto fijo) cuenta como gasto real: se reparte en partes iguales entre las obras activas de la semana
 function agregarSergioAObras(obraMap, weekNum) {
-  const sf = sergioFijo(weekNum);
+  const sf = sergioPago(weekNum);
   if (sf === null || !(sf > 0)) return;
   const act = obrasActivasSemana(weekNum); if (!act.length) return;
   const m = Math.round(sf), base = Math.floor(m / act.length), resto = m - base * act.length;
@@ -3187,6 +3218,20 @@ function calcTotalesObra(weekNum) {
       const m = parseFloat(d.m) || 0;
       const obra = (d.o || '').trim();
       if (m && !obra) { sinObra.total += jornal * m; sinObra.dias += m; sinObra.workers.add(w.id); }
+    });
+  });
+
+  // Bonos (vacaciones, Navidad, Año nuevo): a las obras del trabajador (ver repartoBono)
+  getWorkers().forEach(w => {
+    const b = bonosDe(weekNum, w.id); if (!(b > 0)) return;
+    Object.entries(repartoBono(weekNum, w.id)).forEach(([obra, fr]) => {
+      const p = b * fr;
+      if (!obra) { sinObra.total += p; sinObra.workers.add(w.id); return; }
+      if (!obraMap[obra]) obraMap[obra] = { total: 0, dias: 0, workers: new Set(), detalle: [] };
+      obraMap[obra].total += p; obraMap[obra].bono = (obraMap[obra].bono || 0) + p; obraMap[obra].workers.add(w.id);
+      let det = obraMap[obra].detalle.find(x => x.id === w.id);
+      if (!det) { det = { id: w.id, name: w.name, cat: w.cat, dias: 0, total: 0 }; obraMap[obra].detalle.push(det); }
+      det.total += p;
     });
   });
 
@@ -4409,7 +4454,7 @@ function exportToExcel() {
   csv += '\n';
   csv += ['Combustible V1', comb].join(sep) + '\n';
   csv += ['Combustible V2', comb2].join(sep) + '\n';
-  if (sergioFijo(weekNum) !== null) { const spc = sergioPrest(weekNum); csv += ['Sergio', sergioFijo(weekNum)].join(sep) + '\n'; if (spc.prest) csv += ['Préstamo a Sergio', spc.prest].join(sep) + '\n'; if (spc.desc) csv += ['Descuento deuda Sergio', -spc.desc].join(sep) + '\n'; }
+  if (sergioFijo(weekNum) !== null) { const spc = sergioPrest(weekNum); csv += ['Sergio', sergioPago(weekNum)].join(sep) + '\n'; if (spc.prest) csv += ['Préstamo a Sergio', spc.prest].join(sep) + '\n'; if (spc.desc) csv += ['Descuento deuda Sergio', -spc.desc].join(sep) + '\n'; }
   csv += ['Facturas', fact].join(sep) + '\n';
   csv += ['Plata Entregada', entregada].join(sep) + '\n';
   csv += ['PLATA A ENTREGAR', aentregar].join(sep) + '\n';
