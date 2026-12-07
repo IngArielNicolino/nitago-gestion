@@ -483,6 +483,24 @@ details.sin-mov .chips-rubros { margin-top: .4rem; }
 main.ver { margin: 0 auto; max-width: 1100px; min-height: 100vh; }
 main.ver .bloques-mat + h2 { margin-top: 1.4rem; }
 .link-compartido { width: 100%; font-size: .85rem; padding: .5rem; border: 1px solid var(--borde); border-radius: 6px; background: #f4f6f9; word-break: break-all; }
+
+/* Hoja A4 de la agenda de pagos (botón Imprimir). Solo se ve al imprimir. */
+#impresion { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  body.imprimiendo > *:not(#impresion) { display: none !important; }
+  body.imprimiendo { background: #fff !important; }
+  body.imprimiendo #impresion { display: block; color: #000; font: 10.5pt/1.3 system-ui, Arial, sans-serif; }
+  #impresion header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #000; margin-bottom: 4mm; }
+  #impresion h1 { font-size: 16pt; margin: 0; } #impresion h2 { font-size: 12pt; margin: 5mm 0 2mm; }
+  #impresion table { width: 100%; border-collapse: collapse; page-break-inside: auto; }
+  #impresion tr { page-break-inside: avoid; }
+  #impresion th, #impresion td { border: 1px solid #555; padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
+  #impresion th { background: #e6e6e6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #impresion .n { text-align: right; white-space: nowrap; } #impresion .chk { width: 6mm; text-align: center; }
+  #impresion tfoot td { font-weight: 700; }
+  #impresion .total-final { font-size: 15pt; font-weight: 800; text-align: right; border-top: 2px solid #000; margin-top: 5mm; padding-top: 2mm; }
+}
 /* Ajustes → Rubros y contratistas */
 .lista-rubro { background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: .45rem .7rem; margin: .35rem 0; }
 .lista-rubro > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: .2rem .6rem; align-items: baseline; }
