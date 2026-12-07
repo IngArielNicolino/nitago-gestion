@@ -461,3 +461,11 @@ details.sin-mov .chips-rubros { margin-top: .4rem; }
   .acc-cab > :not(.solo-cel):not(.siempre) { display: none; }
   .acc-cab.abierta > :not(.solo-cel):not(.nada) { display: inline-flex; }
 }
+/* Avisos: X roja para descartar */
+.alertas p.con-x { display: flex; align-items: flex-start; gap: .5rem; }
+.alertas p.con-x > span { flex: 1; min-width: 0; }
+.x-aviso { flex: none; width: 1.7rem; height: 1.7rem; padding: 0; border: 0; border-radius: 50%; background: #d92d20; color: #fff; font-size: .95rem; font-weight: 700; line-height: 1.7rem; text-align: center; cursor: pointer; }
+.x-aviso:hover { background: #b42318; }
+.descartados { margin-top: .5rem; color: var(--suave, #666); }
+.descartados summary { cursor: pointer; }
+.descartados p { margin: .35rem 0; }
