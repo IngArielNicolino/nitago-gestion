@@ -477,3 +477,7 @@ details.sin-mov .chips-rubros { margin-top: .4rem; }
 .descartados { margin-top: .5rem; color: var(--suave, #666); }
 .descartados summary { cursor: pointer; }
 .descartados p { margin: .35rem 0; }
+/* Página del inversor (ver.html): sin menú lateral, centrada */
+main.ver { margin: 0 auto; max-width: 1100px; min-height: 100vh; }
+main.ver .bloques-mat + h2 { margin-top: 1.4rem; }
+.link-compartido { width: 100%; font-size: .85rem; padding: .5rem; border: 1px solid var(--borde); border-radius: 6px; background: #f4f6f9; word-break: break-all; }
