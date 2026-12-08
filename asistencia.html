@@ -1144,11 +1144,19 @@ function defaultExtras() {
 // Bonos (vacaciones, Navidad, Año nuevo…): los carga la app (Asistencia → Bonos) en
 // state.bonos = { s52: { id12: { navidad: 50000, vacaciones: 80000 } } }. Se suman al total y al neto
 // del trabajador esa semana y se reparten como mano de obra entre sus obras.
+// vacDias = vacaciones en días de jornal: se pagan días × jornal de su categoría en esa semana.
 const NOMBRES_BONO = { vacaciones: 'Vacaciones', navidad: 'Navidad', anionuevo: 'Año nuevo' };
 function bonosItems(weekNum, wid) {
   const b = state.bonos && state.bonos['s' + weekNum] && state.bonos['s' + weekNum]['id' + wid];
   if (!b || typeof b !== 'object') return [];
-  return Object.entries(b).map(([k, v]) => [NOMBRES_BONO[k] || k, parseFloat(v) || 0]).filter(([, v]) => v > 0);
+  return Object.entries(b).map(([k, v]) => {
+    const n = parseFloat(v) || 0;
+    if (k === 'vacDias') {
+      const w = getWorkerList().find(x => x && x.id == wid);
+      return ['Vacaciones ' + n.toLocaleString('es-AR') + ' días', w ? n * getJornal(workerCat(w, weekNum), weekNum) : 0];
+    }
+    return [NOMBRES_BONO[k] || k, n];
+  }).filter(([, v]) => v > 0);
 }
 function bonosDe(weekNum, wid) { return bonosItems(weekNum, wid).reduce((a, [, v]) => a + v, 0); }
 function bonosTexto(weekNum, wid) { return bonosItems(weekNum, wid).map(([k, v]) => k + ' ' + fmtAlways(v)).join(' · '); }
