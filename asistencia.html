@@ -3681,14 +3681,19 @@ function semanasFaltas() {
   });
   return w;
 }
-// Días lun-vie en que no trabajó nadie esa semana (feriados, lluvia, vacaciones): no cuentan como falta
+// Días lun-vie en que no trabajó casi nadie esa semana (feriados, lluvia, vacaciones): no cuentan como falta
 let FALTAS_LIBRES = {};
 function diasLibresSemana(wn) {
   if (FALTAS_LIBRES[wn]) return FALTAS_LIBRES[wn];
   const ws = (FALTAS_W[wn] && FALTAS_W[wn].workers) || {};
   const libres = new Set();
+  // Feriado = día en que no vino casi nadie (hasta el 15% de los de esa semana, mínimo 1): en los feriados igual
+  // figura el capataz con monto fijo o alguno de guardia, y eso no tiene que hacer contar falta a todos los demás.
+  const lista = Object.values(ws).filter(x => x && x.days);
+  const tope = lista.length >= 7 ? Math.max(1, Math.floor(lista.length * 0.15)) : 0; // con pocos en la semana: solo si no vino nadie
   for (let i = 0; i < DIAS_LABORALES; i++) {
-    if (!Object.values(ws).some(x => x && x.days && (parseFloat(x.days[i] && x.days[i].m) || 0) > 0)) libres.add(i);
+    const vinieron = lista.filter(x => (parseFloat(x.days[i] && x.days[i].m) || 0) > 0).length;
+    if (vinieron <= tope) libres.add(i);
   }
   return (FALTAS_LIBRES[wn] = libres);
 }
@@ -3814,7 +3819,7 @@ function renderFaltasTrabajador() {
   });
 
   document.getElementById('faltas-sub').textContent =
-    `${filas.length} trabajadores · ${semanas.length} semana(s) · ${etqSemFaltas(Math.min(...semanas))} a ${etqSemFaltas(Math.max(...semanas))} · Base: lun-vie sin feriados (días en que no trabajó nadie), desde el ingreso de cada uno`;
+    `${filas.length} trabajadores · ${semanas.length} semana(s) · ${etqSemFaltas(Math.min(...semanas))} a ${etqSemFaltas(Math.max(...semanas))} · Base: lun-vie sin feriados (días en que no vino casi nadie), desde el ingreso de cada uno`;
 
   // Barra visual: máximo de pctFalta para escalar
   const maxPct = Math.max(...filas.map(x=>x.f.pctFalta), 1);
