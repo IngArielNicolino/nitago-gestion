@@ -821,6 +821,8 @@ tr.obra-head td{border-top-width:6px}
           <option value="4">Últimas 4</option>
           <option value="8">Últimas 8</option>
           <option value="12">Últimas 12</option>
+          <option value="26">Últimas 26</option>
+          <option value="52">Últimas 52</option>
         </select>
       </label>
     </div>
@@ -3658,11 +3660,43 @@ function saveCatConfig() {
 // ─────────────────────────────────────────────
 const DIAS_LABORALES = 5; // lun-vie (index 0-4). Sábado (5) y domingo (6) no computan faltas
 
+// Semanas para el historial: las de la planilla + el historial viejo (Excel 2025/2026 cargado en la app,
+// asistencia/hist-faltas) para las semanas anteriores a la primera con asistencia real en la planilla.
+// Además cada trabajador cuenta solo desde su fecha de ingreso (Antigüedad; si se fue y volvió, desde que volvió).
+let FALTAS_W = {};
+function semanasFaltas() {
+  const w = {};
+  const conDatos = Object.keys(state.weeks || {}).map(Number).filter(n => {
+    const ws = state.weeks[n] && state.weeks[n].workers || {};
+    return Object.values(ws).some(x => x && (x.days || []).some(d => (parseFloat(d && d.m) || 0) > 0));
+  });
+  const primera = conDatos.length ? Math.min(...conDatos) : Infinity;
+  Object.keys(state.weeks || {}).forEach(k => { if (Number(k) >= primera) w[k] = state.weeks[k]; });
+  let h = null; try { h = __APP && __APP.historialFaltas ? __APP.historialFaltas() : null; } catch (e) { h = null; }
+  if (h && h.semanas) Object.entries(h.semanas).forEach(([k, ws]) => {
+    if (Number(k) >= primera) return;
+    const workers = {};
+    Object.entries(ws).forEach(([wid, txt]) => { workers[wid] = { days: String(txt).split(';').map(x => { const [m, o] = x.split('|'); return { m: parseFloat(m) || 0, o: o || '' }; }) }; });
+    w[k] = { workers, historial: true };
+  });
+  return w;
+}
+// Semana (número de la planilla) de la fecha de ingreso de cada trabajador
+function semanaIngreso(wid) {
+  let f = null; try { f = __APP && __APP.ingresos ? (__APP.ingresos() || {})[wid] : null; } catch (e) { f = null; }
+  if (!f) return null;
+  return 20 + Math.floor((Date.parse(f + 'T12:00:00Z') - Date.parse('2026-05-11T12:00:00Z')) / (7 * 86400000));
+}
+function etqSemFaltas(wn) {
+  if (wn >= 1) return 'S' + wn;
+  const d = weekStartDate(wn); return d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4);
+}
+
 function primeraSemanaActiva(wid, todasSemanas) {
   // Semana más antigua donde el trabajador tiene al menos 1 día con m>0
   const ordenadas = [...todasSemanas].sort((a,b)=>a-b);
   for (const wn of ordenadas) {
-    const wd = state.weeks[wn] && state.weeks[wn].workers && state.weeks[wn].workers[wid];
+    const wd = FALTAS_W[wn] && FALTAS_W[wn].workers && FALTAS_W[wn].workers[wid];
     if (!wd || !wd.days) continue;
     // Mira los 7 días: trabajar un sábado también prueba que ya estaba empleado
     const trabajoAlgo = wd.days.some(d => (parseFloat(d.m)||0) > 0);
@@ -3673,8 +3707,9 @@ function primeraSemanaActiva(wid, todasSemanas) {
 
 function calcFaltasWorker(wid, weekNums) {
   // Solo contar desde la primera semana donde el trabajador realmente trabajó
-  const todasSemanas = Object.keys(state.weeks).map(Number);
-  const inicio = primeraSemanaActiva(wid, todasSemanas);
+  const todasSemanas = Object.keys(FALTAS_W).map(Number);
+  const ing = semanaIngreso(wid);
+  const inicio = ing !== null ? ing : primeraSemanaActiva(wid, todasSemanas);
   if (inicio === null) {
     return { totalFaltas:0, totalPresentes:0, totalDiasEsperados:0,
              pctFalta:0, faltasPorSemana:0, semanasConDatos:0,
@@ -3690,7 +3725,7 @@ function calcFaltasWorker(wid, weekNums) {
 
   weekNums.forEach(wn => {
     if (wn < inicio) return; // semana anterior al ingreso → ignorar
-    const wd = (state.weeks[wn] && state.weeks[wn].workers && state.weeks[wn].workers[wid]);
+    const wd = (FALTAS_W[wn] && FALTAS_W[wn].workers && FALTAS_W[wn].workers[wid]);
     if (!wd || !wd.days) return;
     const days = wd.days.slice(0, DIAS_LABORALES);
     const presentes = days.filter(d => (parseFloat(d.m)||0) > 0).length;
@@ -3731,6 +3766,7 @@ function setFaltasView(v) {
 }
 
 function renderFaltasBody() {
+  FALTAS_W = semanasFaltas();
   if (faltasView === 'obra') return renderFaltasObra();
   return renderFaltasTrabajador();
 }
@@ -3741,7 +3777,7 @@ function renderFaltasTrabajador() {
   const rango   = parseInt((rangoEl || {}).value || '0');
 
   // Semanas disponibles, ordenadas desc
-  const todasSemanas = Object.keys(state.weeks).map(Number).sort((a,b)=>b-a);
+  const todasSemanas = Object.keys(FALTAS_W).map(Number).sort((a,b)=>b-a);
   const semanas = rango > 0 ? todasSemanas.slice(0, rango) : todasSemanas;
 
   if (!semanas.length) {
@@ -3765,7 +3801,7 @@ function renderFaltasTrabajador() {
   });
 
   document.getElementById('faltas-sub').textContent =
-    `${filas.length} trabajadores · ${semanas.length} semana(s) · S${Math.min(...semanas)} a S${Math.max(...semanas)} · Base: lun-vie (5 días), desde el ingreso de cada uno`;
+    `${filas.length} trabajadores · ${semanas.length} semana(s) · ${etqSemFaltas(Math.min(...semanas))} a ${etqSemFaltas(Math.max(...semanas))} · Base: lun-vie (5 días), desde el ingreso de cada uno`;
 
   // Barra visual: máximo de pctFalta para escalar
   const maxPct = Math.max(...filas.map(x=>x.f.pctFalta), 1);
@@ -3809,7 +3845,7 @@ function renderFaltasTrabajador() {
             ${f.semanasDetalle.slice().reverse().map(s => {
               const c = s.presentes === 0 ? '#dc2626' : s.faltas === 0 ? '#059669' : '#d97706';
               const bg2 = s.presentes === 0 ? '#fee2e2' : s.faltas === 0 ? '#dcfce7' : '#fef3c7';
-              return `<span style="background:${bg2};color:${c};border-radius:4px;padding:2px 7px;font-weight:700;font-size:10px" title="S${s.wn}: ${s.presentes}✓ ${s.faltas}✗">S${s.wn}<br>${s.faltas > 0 ? s.faltas+'✗' : '✓'}</span>`;
+              return `<span style="background:${bg2};color:${c};border-radius:4px;padding:2px 7px;font-weight:700;font-size:10px" title="${etqSemFaltas(s.wn)}: ${s.presentes}✓ ${s.faltas}✗">${etqSemFaltas(s.wn)}<br>${s.faltas > 0 ? s.faltas+'✗' : '✓'}</span>`;
             }).join('')}
           </div>
         </div>
@@ -3842,7 +3878,7 @@ function toggleFaltasDetalle(id) {
 function renderFaltasObra() {
   const rangoEl = document.getElementById('faltas-rango');
   const rango   = parseInt((rangoEl || {}).value || '0');
-  const todasSemanas = Object.keys(state.weeks).map(Number).sort((a,b)=>b-a);
+  const todasSemanas = Object.keys(FALTAS_W).map(Number).sort((a,b)=>b-a);
   const semanas = rango > 0 ? todasSemanas.slice(0, rango) : todasSemanas;
 
   if (!semanas.length) {
@@ -3858,12 +3894,13 @@ function renderFaltasObra() {
   }
 
   getWorkers().forEach(w => {
-    const inicio = primeraSemanaActiva(w.id, Object.keys(state.weeks).map(Number));
+    const ing = semanaIngreso(w.id);
+    const inicio = ing !== null ? ing : primeraSemanaActiva(w.id, Object.keys(FALTAS_W).map(Number));
     if (inicio === null) return; // nunca trabajó → no computa
 
     semanas.forEach(wn => {
       if (wn < inicio) return; // aún no era empleado
-      const wd = state.weeks[wn] && state.weeks[wn].workers && state.weeks[wn].workers[w.id];
+      const wd = FALTAS_W[wn] && FALTAS_W[wn].workers && FALTAS_W[wn].workers[w.id];
       if (!wd || !wd.days) return;
       const days = wd.days.slice(0, DIAS_LABORALES); // lun-vie
 
@@ -3908,7 +3945,7 @@ function renderFaltasObra() {
   const pctGlobal = totBase > 0 ? (totFaltas/totBase*100) : 0;
 
   document.getElementById('faltas-sub').textContent =
-    `${filas.length} obras · ${semanas.length} semana(s) · S${Math.min(...semanas)} a S${Math.max(...semanas)} · Base: lun-vie, desde el ingreso de cada trabajador`;
+    `${filas.length} obras · ${semanas.length} semana(s) · ${etqSemFaltas(Math.min(...semanas))} a ${etqSemFaltas(Math.max(...semanas))} · Base: lun-vie, desde el ingreso de cada trabajador`;
 
   const maxPct = Math.max(...filas.map(f=>f.pct), 1);
   const obras = getObras();
