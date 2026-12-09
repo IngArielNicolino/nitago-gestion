@@ -516,3 +516,18 @@ main.ver .bloques-mat + h2 { margin-top: 1.4rem; }
 .tabla-bonos input.monto-bono { width: 7.5rem; text-align: right; }
 .tabla-bonos input.dias-bono { width: 4.5rem; text-align: right; }
 .tabla-bonos small.bloque { display: block; white-space: nowrap; color: var(--suave); }
+/* Plan de pago por tramos */
+.tramos-tit { margin: 1rem 0 .4rem; font-size: 1rem; }
+.tramos { display: flex; flex-direction: column; gap: .5rem; }
+.tramo { display: grid; grid-template-columns: minmax(9rem, 1.2fr) 4.5rem minmax(7rem, 1fr) 9.8rem 4.5rem minmax(6rem, 1.2fr) auto; gap: .4rem .5rem; align-items: end; border: 1px solid var(--borde); border-radius: 8px; padding: .5rem .6rem; }
+.tramo .campo { grid-column: auto; min-width: 0; }
+.tramo [data-quitar] { padding-bottom: .55rem; }
+.tramo .oculto { visibility: hidden; }
+@media (max-width: 700px) { .tramo { grid-template-columns: 1fr 1fr; } .tramo .oculto { display: none; } .tramo [data-quitar] { grid-column: span 2; justify-self: end; padding: 0; } }
+.plan-tabla-caja { overflow-x: auto; max-height: 60vh; overflow-y: auto; border: 1px solid var(--borde); border-radius: 8px; }
+.plan-tabla { width: 100%; border-collapse: collapse; min-width: 560px; }
+.plan-tabla th { position: sticky; top: 0; background: var(--panel); font-size: .8rem; color: var(--suave); text-align: left; padding: .3rem; }
+.plan-tabla td { padding: .15rem .2rem; border-top: 1px solid var(--borde); }
+.plan-tabla input, .plan-tabla select { width: 100%; padding: .3rem .35rem; }
+.plan-tabla td:nth-child(1) { width: 9.8rem; } .plan-tabla td:nth-child(2) { width: 7rem; } .plan-tabla td:nth-child(4) { width: 4.5rem; } .plan-tabla td:nth-child(5) { width: 8rem; } .plan-tabla td:nth-child(6) { width: 2rem; }
+.plan-tabla [data-k=monto] { text-align: right; }
