@@ -3681,6 +3681,17 @@ function semanasFaltas() {
   });
   return w;
 }
+// Días lun-vie en que no trabajó nadie esa semana (feriados, lluvia, vacaciones): no cuentan como falta
+let FALTAS_LIBRES = {};
+function diasLibresSemana(wn) {
+  if (FALTAS_LIBRES[wn]) return FALTAS_LIBRES[wn];
+  const ws = (FALTAS_W[wn] && FALTAS_W[wn].workers) || {};
+  const libres = new Set();
+  for (let i = 0; i < DIAS_LABORALES; i++) {
+    if (!Object.values(ws).some(x => x && x.days && (parseFloat(x.days[i] && x.days[i].m) || 0) > 0)) libres.add(i);
+  }
+  return (FALTAS_LIBRES[wn] = libres);
+}
 // Semana (número de la planilla) de la fecha de ingreso de cada trabajador
 function semanaIngreso(wid) {
   let f = null; try { f = __APP && __APP.ingresos ? (__APP.ingresos() || {})[wid] : null; } catch (e) { f = null; }
@@ -3727,11 +3738,13 @@ function calcFaltasWorker(wid, weekNums) {
     if (wn < inicio) return; // semana anterior al ingreso → ignorar
     const wd = (FALTAS_W[wn] && FALTAS_W[wn].workers && FALTAS_W[wn].workers[wid]);
     if (!wd || !wd.days) return;
-    const days = wd.days.slice(0, DIAS_LABORALES);
+    const libres = diasLibresSemana(wn);
+    const days = wd.days.slice(0, DIAS_LABORALES).filter((d, i) => !libres.has(i));
+    if (!days.length) return; // semana sin trabajo para nadie (vacaciones)
     const presentes = days.filter(d => (parseFloat(d.m)||0) > 0).length;
     const faltas = days.filter(d => (parseFloat(d.m)||0) === 0).length;
     semanasConDatos++;
-    totalDiasEsperados += DIAS_LABORALES;
+    totalDiasEsperados += days.length;
     totalFaltas += faltas;
     totalPresentes += presentes;
     if (presentes === 0) semanasFaltasCompletas++;
@@ -3766,7 +3779,7 @@ function setFaltasView(v) {
 }
 
 function renderFaltasBody() {
-  FALTAS_W = semanasFaltas();
+  FALTAS_W = semanasFaltas(); FALTAS_LIBRES = {};
   if (faltasView === 'obra') return renderFaltasObra();
   return renderFaltasTrabajador();
 }
@@ -3801,7 +3814,7 @@ function renderFaltasTrabajador() {
   });
 
   document.getElementById('faltas-sub').textContent =
-    `${filas.length} trabajadores · ${semanas.length} semana(s) · ${etqSemFaltas(Math.min(...semanas))} a ${etqSemFaltas(Math.max(...semanas))} · Base: lun-vie (5 días), desde el ingreso de cada uno`;
+    `${filas.length} trabajadores · ${semanas.length} semana(s) · ${etqSemFaltas(Math.min(...semanas))} a ${etqSemFaltas(Math.max(...semanas))} · Base: lun-vie sin feriados (días en que no trabajó nadie), desde el ingreso de cada uno`;
 
   // Barra visual: máximo de pctFalta para escalar
   const maxPct = Math.max(...filas.map(x=>x.f.pctFalta), 1);
@@ -3902,7 +3915,8 @@ function renderFaltasObra() {
       if (wn < inicio) return; // aún no era empleado
       const wd = FALTAS_W[wn] && FALTAS_W[wn].workers && FALTAS_W[wn].workers[w.id];
       if (!wd || !wd.days) return;
-      const days = wd.days.slice(0, DIAS_LABORALES); // lun-vie
+      const libres = diasLibresSemana(wn);
+      const days = wd.days.slice(0, DIAS_LABORALES).filter((d, i) => !libres.has(i)); // lun-vie sin feriados
 
       // Obra dominante de esa semana, como respaldo si el día ausente no tiene obra
       const cuenta = {};
@@ -3945,7 +3959,7 @@ function renderFaltasObra() {
   const pctGlobal = totBase > 0 ? (totFaltas/totBase*100) : 0;
 
   document.getElementById('faltas-sub').textContent =
-    `${filas.length} obras · ${semanas.length} semana(s) · ${etqSemFaltas(Math.min(...semanas))} a ${etqSemFaltas(Math.max(...semanas))} · Base: lun-vie, desde el ingreso de cada trabajador`;
+    `${filas.length} obras · ${semanas.length} semana(s) · ${etqSemFaltas(Math.min(...semanas))} a ${etqSemFaltas(Math.max(...semanas))} · Base: lun-vie sin feriados, desde el ingreso de cada trabajador`;
 
   const maxPct = Math.max(...filas.map(f=>f.pct), 1);
   const obras = getObras();
