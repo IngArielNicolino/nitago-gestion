@@ -49,7 +49,7 @@ th{background:#1e3a5f;color:white;padding:9px 8px;text-align:left;font-size:11px
 th.c{text-align:center}
 th.r{text-align:right}
 .th-day{text-align:center;background:#1a3356;cursor:pointer;user-select:none}
-.th-day:hover{background:#b91c1c}
+.th-day:hover{background:#0369a1}
 .fijos-bar{display:flex;gap:12px;flex-wrap:wrap;padding:10px 18px 0;background:#f8fafc}
 .fijos-bar:empty{display:none}
 .fijo-card{flex:1 1 420px;max-width:640px;background:white;border:2px solid #1e293b;border-radius:10px;padding:8px 12px}
@@ -395,13 +395,13 @@ tr.obra-head td{border-top-width:6px}
         <th class="c" style="width:48px">CAT</th>
         <th class="r" style="width:85px">JORNAL</th>
         <th class="r" style="width:80px">DEUDA ANT.</th>
-        <th class="th-day c" style="width:52px" id="th-day-0" onclick="marcarDiaAusente(0)" title="Click: marcar este día ausente para todos (feriado). Segundo click: vuelve a como estaba">LUN</th>
-        <th class="th-day c" style="width:52px" id="th-day-1" onclick="marcarDiaAusente(1)" title="Click: marcar este día ausente para todos (feriado). Segundo click: vuelve a como estaba">MAR</th>
-        <th class="th-day c" style="width:52px" id="th-day-2" onclick="marcarDiaAusente(2)" title="Click: marcar este día ausente para todos (feriado). Segundo click: vuelve a como estaba">MIÉ</th>
-        <th class="th-day c" style="width:52px" id="th-day-3" onclick="marcarDiaAusente(3)" title="Click: marcar este día ausente para todos (feriado). Segundo click: vuelve a como estaba">JUE</th>
-        <th class="th-day c" style="width:52px" id="th-day-4" onclick="marcarDiaAusente(4)" title="Click: marcar este día ausente para todos (feriado). Segundo click: vuelve a como estaba">VIE</th>
-        <th class="th-day c" style="width:52px" id="th-day-5" onclick="marcarDiaAusente(5)" title="Click: marcar este día ausente para todos (feriado). Segundo click: vuelve a como estaba">SÁB</th>
-        <th class="th-day c" style="width:52px" id="th-day-6" onclick="marcarDiaAusente(6)" title="Click: marcar este día ausente para todos (feriado). Segundo click: vuelve a como estaba">DOM</th>
+        <th class="th-day c" style="width:52px" id="th-day-0" onclick="openDiaTodos(0)" title="Click: opciones del día para todos (horas por lluvia, feriado, deshacer)">LUN</th>
+        <th class="th-day c" style="width:52px" id="th-day-1" onclick="openDiaTodos(1)" title="Click: opciones del día para todos (horas por lluvia, feriado, deshacer)">MAR</th>
+        <th class="th-day c" style="width:52px" id="th-day-2" onclick="openDiaTodos(2)" title="Click: opciones del día para todos (horas por lluvia, feriado, deshacer)">MIÉ</th>
+        <th class="th-day c" style="width:52px" id="th-day-3" onclick="openDiaTodos(3)" title="Click: opciones del día para todos (horas por lluvia, feriado, deshacer)">JUE</th>
+        <th class="th-day c" style="width:52px" id="th-day-4" onclick="openDiaTodos(4)" title="Click: opciones del día para todos (horas por lluvia, feriado, deshacer)">VIE</th>
+        <th class="th-day c" style="width:52px" id="th-day-5" onclick="openDiaTodos(5)" title="Click: opciones del día para todos (horas por lluvia, feriado, deshacer)">SÁB</th>
+        <th class="th-day c" style="width:52px" id="th-day-6" onclick="openDiaTodos(6)" title="Click: opciones del día para todos (horas por lluvia, feriado, deshacer)">DOM</th>
         <th class="r" style="width:50px">DÍAS</th>
         <th class="r" style="width:90px">TOTAL $</th>
         <th class="r" style="width:100px">VALES</th>
@@ -655,6 +655,28 @@ tr.obra-head td{border-top-width:6px}
 </div>
 
 <!-- (dato quitado) -->
+<div class="modal-overlay" id="dia-modal">
+  <div class="modal" style="width:400px">
+    <div class="modal-header" style="background:#0369a1">
+      <div><h2 id="dia-titulo">Día</h2><div class="sub" id="dia-sub">A todos los trabajadores activos</div></div>
+      <button class="close-btn" onclick="closeDiaTodos()">×</button>
+    </div>
+    <div class="modal-body" style="display:grid;gap:14px">
+      <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:12px">
+        <div style="font-weight:800;color:#0c4a6e;margin-bottom:6px">🌧️ Horas a todos los presentes</div>
+        <div style="font-size:12px;color:#475569;margin-bottom:8px">Ej.: lluvia, entraron 9 en vez de 8 → 7 hs. Jornada completa = 8 hs. A los ausentes no se les toca.</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="form-input" type="number" id="dia-horas" min="0.5" max="12" step="0.5" value="7" style="width:80px;text-align:center;font-weight:800;font-size:16px">
+          <span style="font-weight:700;color:#0c4a6e">hs</span>
+          <button class="btn" id="dia-btn-horas" style="background:#0369a1;color:white;font-weight:700;flex:1" onclick="ponerHorasDia()">Aplicar</button>
+        </div>
+        <div id="dia-horas-info" style="font-size:12px;color:#0369a1;margin-top:6px"></div>
+      </div>
+      <button class="btn" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:700" onclick="marcarDiaAusente(diaTodosIdx)">❌ Ausentes todos (feriado)</button>
+      <button class="btn" id="dia-btn-deshacer" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-weight:700" onclick="deshacerDia(diaTodosIdx)">↩️ Volver el día a como estaba</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="sergio-modal">
   <div class="modal" style="width:440px">
     <div class="modal-header" style="background:#b91c1c">
@@ -1314,6 +1336,7 @@ function multLabel(m) {
   if (Math.abs(v-0.5) < 0.001) return '½';
   if (Math.abs(v-0.25)< 0.001) return '¼';
   if (Math.abs(v-0.75)< 0.001) return '¾';
+  if (Math.abs(v-0.875)< 0.001) return '7 hs';
   if (Math.abs(v-1.25)< 0.001) return '1¼';
   if (Math.abs(v-1.5) < 0.001) return '1½';
   // Fracción personalizada: mostrar como decimal con máx 2 decimales
@@ -1533,7 +1556,7 @@ function openEdit(wid) {
     wdata.days = Array(7).fill(null).map(()=>({m:0,o:''}));
   }
   const daysBody = document.getElementById('modal-days-body');
-  const STANDARD_MULTS = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5];
+  const STANDARD_MULTS = [0, 0.25, 0.5, 0.75, 0.875, 1, 1.25, 1.5];
   let dhtml = '';
   wdata.days.forEach(function(d, i) {
     const mv = parseFloat(d.m) || 0;
@@ -1561,6 +1584,7 @@ function openEdit(wid) {
     dhtml += selOpt(0.25, '1/4 jornal (~2 hs)');
     dhtml += selOpt(0.5,  '1/2 jornal (~4 hs)');
     dhtml += selOpt(0.75, '3/4 jornal (~6 hs)');
+    dhtml += selOpt(0.875, '7 hs (lluvia)');
     dhtml += selOpt(1,    'Dia completo');
     dhtml += selOpt(1.25, '1 y 1/4 jornada');
     dhtml += selOpt(1.5,  '1 y 1/2 jornada');
@@ -1687,44 +1711,110 @@ function closeModal() {
   editingWorkerId = null;
 }
 
-// Click en el nombre del día (LUN, MAR...): marca ❌ ese día a todos los trabajadores activos (feriados).
-// Antes de marcar guarda cómo estaba cada uno (wd.diaBackup); si se vuelve a tocar el mismo día,
-// se restauran tal como estaban (solo a los que siguen ausentes: lo que se cambió a mano después no se pisa).
-function marcarDiaAusente(dayIdx) {
-  const weekNum = state.currentWeek;
+// Click en el nombre del día (LUN, MAR...): ventana con acciones para todos los trabajadores activos de ese día:
+// - Horas a todos los presentes (lluvia: entraron más tarde). Jornada completa = 8 hs → m = horas / 8.
+// - Ausentes todos (feriado).
+// - Volver a como estaba. Antes de cada cambio se guarda cómo estaba cada uno en wd.diaBackup[día] =
+//   { prev: { id: m }, puesto: m aplicado }. Al deshacer solo se restauran los que siguen con lo que se puso
+//   (lo que se cambió a mano después no se pisa). Formato viejo (solo { id: m }) = puesto 0 (feriado).
+const HORAS_JORNADA = 8;
+let diaTodosIdx = 0;
+function nombreDia(weekNum, dayIdx) {
   const wd = getWeekData(weekNum);
   const fecha = new Date(new Date(wd.startDate + 'T12:00:00').getTime() + dayIdx * 86400000);
   const f = String(fecha.getDate()).padStart(2,'0') + '/' + String(fecha.getMonth()+1).padStart(2,'0');
-  const nombre = `${DAYS_NAMES[dayIdx]} ${f}`;
-  const activos = getWorkers().filter(w => isWorkerActive(w.id));
-
-  // 2º click: restaurar
+  return `${DAYS_NAMES[dayIdx]} ${f}`;
+}
+function activosDia() { return getWorkers().filter(w => isWorkerActive(w.id)); }
+function backupDia(wd, dayIdx) {
   const bk = wd.diaBackup && wd.diaBackup[dayIdx];
-  if (bk) {
-    const aRestaurar = activos.filter(w => bk[w.id] !== undefined && !(parseFloat(getWorkerData(weekNum, w.id).days[dayIdx].m) > 0));
-    if (aRestaurar.length) {
-      if (!confirm(`¿Volver ${nombre} a como estaba antes de marcar a todos ausentes?\n\nSe restauran ${aRestaurar.length} trabajadores.`)) return;
-      aRestaurar.forEach(w => { getWorkerData(weekNum, w.id).days[dayIdx].m = bk[w.id]; });
-      delete wd.diaBackup[dayIdx];
-      saveState();
-      renderTable();
-      showToast(`${nombre}: restaurados ${aRestaurar.length} trabajadores`, '#059669');
-      return;
-    }
-    delete wd.diaBackup[dayIdx]; // nada para restaurar: se descarta y se sigue como primer click
-  }
-
-  // 1er click: marcar ausentes a todos
-  const conAsistencia = activos.filter(w => parseFloat(getWorkerData(weekNum, w.id).days[dayIdx].m) > 0);
-  if (!conAsistencia.length) { showToast(`${nombre}: ya están todos ausentes`, '#64748b'); return; }
-  if (!confirm(`¿Marcar ${nombre} como AUSENTE para todos los trabajadores?\n\nSe cambian ${conAsistencia.length} de ${activos.length} (los demás ya estaban ausentes).\nSi volvés a tocar el día, queda como estaba.`)) return;
+  if (!bk) return null;
+  if (bk.prev && typeof bk.prev === 'object') return { prev: bk.prev, puesto: parseFloat(bk.puesto) || 0 };
+  return { prev: bk, puesto: 0 };
+}
+function horasTxt(h) { return h.toLocaleString('es-AR', { maximumFractionDigits: 2 }) + ' hs'; }
+function openDiaTodos(dayIdx) {
+  diaTodosIdx = dayIdx;
+  const weekNum = state.currentWeek;
+  document.getElementById('dia-titulo').textContent = nombreDia(weekNum, dayIdx);
+  const activos = activosDia();
+  const pres = activos.filter(w => parseFloat(getWorkerData(weekNum, w.id).days[dayIdx].m) > 0);
+  document.getElementById('dia-sub').textContent = `${pres.length} presentes de ${activos.length} activos`;
+  const inp = document.getElementById('dia-horas');
+  if (!(parseFloat(inp.value) > 0)) inp.value = 7;
+  document.getElementById('dia-horas-info').textContent = '';
+  document.getElementById('dia-btn-deshacer').style.display = backupDia(getWeekData(weekNum), dayIdx) ? '' : 'none';
+  document.getElementById('dia-modal').classList.add('open');
+  setTimeout(() => { inp.focus(); inp.select(); }, 50);
+}
+function closeDiaTodos() { document.getElementById('dia-modal').classList.remove('open'); }
+function guardarBackupDia(wd, dayIdx, prev, puesto) {
   if (!wd.diaBackup) wd.diaBackup = {};
+  wd.diaBackup[dayIdx] = { prev, puesto };
+}
+
+function ponerHorasDia() {
+  const dayIdx = diaTodosIdx;
+  const weekNum = state.currentWeek;
+  const wd = getWeekData(weekNum);
+  const nombre = nombreDia(weekNum, dayIdx);
+  const horas = parseFloat(String(document.getElementById('dia-horas').value).replace(',', '.'));
+  if (!(horas > 0) || horas > 24) { showToast('Poné una cantidad de horas válida', '#b91c1c'); return; }
+  const m = Math.round(horas / HORAS_JORNADA * 10000) / 10000;
+  const pres = activosDia().filter(w => parseFloat(getWorkerData(weekNum, w.id).days[dayIdx].m) > 0);
+  if (!pres.length) { showToast(`${nombre}: no hay nadie presente`, '#64748b'); return; }
+  const cambian = pres.filter(w => Math.abs(parseFloat(getWorkerData(weekNum, w.id).days[dayIdx].m) - m) > 0.0001);
+  if (!cambian.length) { showToast(`${nombre}: ya tienen todos ${horasTxt(horas)}`, '#64748b'); closeDiaTodos(); return; }
+  const distintos = cambian.filter(w => Math.abs(parseFloat(getWorkerData(weekNum, w.id).days[dayIdx].m) - 1) > 0.0001).length;
+  if (!confirm(`¿Poner ${horasTxt(horas)} (${m.toLocaleString('es-AR', {maximumFractionDigits:4})} jornal) el ${nombre} a ${cambian.length} trabajadores presentes?` +
+    (distintos ? `\n\nOjo: ${distintos} no tenían día completo y también pasan a ${horasTxt(horas)}.` : '') +
+    `\nLos ausentes no se tocan. Se puede deshacer tocando el día otra vez.`)) return;
+  const bk = backupDia(wd, dayIdx);
   const prev = {};
-  conAsistencia.forEach(w => { const d = getWorkerData(weekNum, w.id).days[dayIdx]; prev[w.id] = d.m; d.m = 0; });
-  wd.diaBackup[dayIdx] = prev;
+  cambian.forEach(w => { const d = getWorkerData(weekNum, w.id).days[dayIdx]; prev[w.id] = (bk && bk.prev[w.id] !== undefined) ? bk.prev[w.id] : d.m; d.m = m; });
+  // Si ya había un cambio del día sin deshacer, se conserva el estado original de los que no cambian ahora
+  if (bk) Object.keys(bk.prev).forEach(id => { if (prev[id] === undefined) prev[id] = bk.prev[id]; });
+  guardarBackupDia(wd, dayIdx, prev, m);
   saveState();
   renderTable();
-  showToast(`${nombre}: ${conAsistencia.length} trabajadores marcados ausentes (tocá el día otra vez para deshacer)`, '#059669');
+  closeDiaTodos();
+  showToast(`${nombre}: ${cambian.length} trabajadores con ${horasTxt(horas)} (tocá el día para deshacer)`, '#059669');
+}
+
+function deshacerDia(dayIdx) {
+  const weekNum = state.currentWeek;
+  const wd = getWeekData(weekNum);
+  const nombre = nombreDia(weekNum, dayIdx);
+  const bk = backupDia(wd, dayIdx);
+  if (!bk) { closeDiaTodos(); return; }
+  const aRestaurar = activosDia().filter(w => bk.prev[w.id] !== undefined &&
+    Math.abs((parseFloat(getWorkerData(weekNum, w.id).days[dayIdx].m) || 0) - bk.puesto) < 0.0001);
+  delete wd.diaBackup[dayIdx];
+  if (!aRestaurar.length) { saveState(); closeDiaTodos(); showToast(`${nombre}: no había nada para volver atrás`, '#64748b'); return; }
+  if (!confirm(`¿Volver ${nombre} a como estaba?\n\nSe restauran ${aRestaurar.length} trabajadores.`)) { wd.diaBackup[dayIdx] = { prev: bk.prev, puesto: bk.puesto }; return; }
+  aRestaurar.forEach(w => { getWorkerData(weekNum, w.id).days[dayIdx].m = bk.prev[w.id]; });
+  saveState();
+  renderTable();
+  closeDiaTodos();
+  showToast(`${nombre}: restaurados ${aRestaurar.length} trabajadores`, '#059669');
+}
+
+function marcarDiaAusente(dayIdx) {
+  const weekNum = state.currentWeek;
+  const wd = getWeekData(weekNum);
+  const nombre = nombreDia(weekNum, dayIdx);
+  const conAsistencia = activosDia().filter(w => parseFloat(getWorkerData(weekNum, w.id).days[dayIdx].m) > 0);
+  if (!conAsistencia.length) { showToast(`${nombre}: ya están todos ausentes`, '#64748b'); closeDiaTodos(); return; }
+  if (!confirm(`¿Marcar ${nombre} como AUSENTE para todos los trabajadores?\n\nSe cambian ${conAsistencia.length} (los demás ya estaban ausentes).\nSe puede deshacer tocando el día otra vez.`)) return;
+  const bk = backupDia(wd, dayIdx);
+  const prev = {};
+  conAsistencia.forEach(w => { const d = getWorkerData(weekNum, w.id).days[dayIdx]; prev[w.id] = (bk && bk.prev[w.id] !== undefined) ? bk.prev[w.id] : d.m; d.m = 0; });
+  if (bk) Object.keys(bk.prev).forEach(id => { if (prev[id] === undefined && wd.workers[id] && !(parseFloat(wd.workers[id].days[dayIdx].m) > 0)) prev[id] = bk.prev[id]; });
+  guardarBackupDia(wd, dayIdx, prev, 0);
+  saveState();
+  renderTable();
+  closeDiaTodos();
+  showToast(`${nombre}: ${conAsistencia.length} trabajadores marcados ausentes (tocá el día para deshacer)`, '#059669');
 }
 
 function toggleDayQuick(wid, dayIdx) {
