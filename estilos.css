@@ -529,7 +529,7 @@ main.ver .bloques-mat + h2 { margin-top: 1.4rem; }
 .plan-tabla th { position: sticky; top: 0; background: var(--panel); font-size: .8rem; color: var(--suave); text-align: left; padding: .3rem; }
 .plan-tabla td { padding: .15rem .2rem; border-top: 1px solid var(--borde); }
 .plan-tabla input, .plan-tabla select { width: 100%; padding: .3rem .35rem; }
-.plan-tabla td:nth-child(1) { width: 9.8rem; } .plan-tabla td:nth-child(2) { width: 7rem; } .plan-tabla td:nth-child(4) { width: 4.5rem; } .plan-tabla td:nth-child(5) { width: 8rem; } .plan-tabla td:nth-child(6) { width: 2rem; }
+.plan-tabla td:nth-child(1) { width: 9.8rem; } .plan-tabla td:nth-child(2) { width: 7rem; } .plan-tabla td:nth-child(4) { width: 4.5rem; } .plan-tabla td:nth-child(5) { width: 8rem; } .plan-tabla td:nth-child(6) { width: 4.2rem; } .plan-tabla .pt-acc { white-space: nowrap; } .plan-tabla .pt-acc .mini { margin-right: .25rem; }
 .plan-tabla [data-k=monto] { text-align: right; }
 .etq-extra { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .03em; background: var(--acento); color: #fff; border-radius: 4px; padding: 0 .3rem; vertical-align: middle; }
 .plan-tabla input.es-extra { border-color: var(--acento); }
