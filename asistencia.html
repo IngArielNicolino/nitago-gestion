@@ -3410,7 +3410,10 @@ async function publicarTotalesObra() {
       const viernes = f.toISOString().slice(0, 10);
       const filas = {};
       Object.entries(obraMap).forEach(([obra, v]) => { const m = Math.round(v.total); if (m > 0) filas[obra] = m; });
-      const body = JSON.stringify({ semana: wk, viernes, filas, sinObra: Math.round(sinObra.total), actualizado: Date.now() });
+      // PLATA A ENTREGAR de esa semana (lo mismo que la barra de arriba): la app la muestra en el Tablero como lo del viernes
+      let aEntregar = null; const prevW = state.currentWeek;
+      try { state.currentWeek = wk; const ex = wd.extras || {}; aEntregar = Math.round(calcAentregar(wk, ex.combustible || 0, ex.combustible2 || 0, ex.facturas || 0, ex.entregada || 0)); } catch (e) { aEntregar = null; } finally { state.currentWeek = prevW; }
+      const body = JSON.stringify({ semana: wk, viernes, filas, sinObra: Math.round(sinObra.total), aEntregar, actualizado: Date.now() });
       await fetch(FB_TOTALES_URL + 's' + wk + '.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body });
     }
   } catch (e) { console.warn('No se pudieron publicar los totales por obra:', e); }

@@ -43,6 +43,7 @@ details.fdet>.chips{margin-top:8px}
 .fsel{color:var(--ac);font-size:11px}
 .hint{color:var(--dim);font-size:11px}
 /* kpis */
+.rc{border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;margin-bottom:14px}.rc-tit{font-size:17px;font-weight:700;margin-bottom:8px}.rc .kpis{margin-bottom:10px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .kpi-l{font-size:10.5px;letter-spacing:1px;color:var(--dim)} .kpi-v{font-size:20px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -156,7 +157,7 @@ input[type=date]{color-scheme:light}
  </div>
 </header>
 <div id="drop"><div class="big">Cargando datos…</div><div class="dim" id="droptxt"></div><div class="dim" id="prog"></div></div>
-<div id="app" class="hide"><div class="filtros" id="filtros"></div><div id="avisos"></div><div class="kpis" id="kpis"></div><div id="vista"></div><footer id="foot"></footer></div>
+<div id="app" class="hide"><div class="filtros" id="filtros"></div><div id="avisos"></div><div id="resumen-contr"></div><div class="kpis" id="kpis"></div><div id="vista"></div><footer id="foot"></footer></div>
 <script>
 (function (global) {
   'use strict';
@@ -353,10 +354,11 @@ input[type=date]{color-scheme:light}
   const fP = (x) => x == null ? '—' : Math.round(x * 100) + '%';
   const fD = (ms) => ms == null ? '' : new Date(ms).toLocaleDateString('es-AR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: '2-digit' });
   const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  const pkey = (s) => fold(s).replace(/\s+/g, ' ').trim();
 
   // ---------- estado de filtros (se recuerda en este navegador) ----------
   const KEY = 'nitago-control-rubros-v1';
-  const DEF = { tipo: 'MO', vista: 'rubro', obras: [], rubros: [], q: '', desde: '', hasta: '', estado: 'todos', metrica: 'pagado', sort: 'letra', dir: 1, tc: 'obra', tcFijo: '', exclProm: [], sortU: 'letra', dirU: 1 };
+  const DEF = { tipo: 'MO', vista: 'rubro', obras: [], rubros: [], q: '', desde: '', hasta: '', estado: 'todos', metrica: 'pagado', sort: 'letra', dir: 1, tc: 'obra', tcFijo: '', exclProm: [], sortU: 'letra', dirU: 1, contr: '' };
   let F = Object.assign({}, DEF);
   try { Object.assign(F, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
   const saveF = () => { try { localStorage.setItem(KEY, JSON.stringify(F)); } catch (e) {} };
@@ -390,6 +392,7 @@ input[type=date]{color-scheme:light}
     F.obras = F.obras.filter((l) => letras.has(l));
     const rks = new Set(LINES.map((l) => l.tipo + '|' + l.rubro));
     F.rubros = F.rubros.filter((k) => rks.has(k));
+    if (F.contr && !LINES.some((l) => l.tipo === 'MO' && pkey(l.persona) === F.contr)) F.contr = '';
     pintarFiltros();
     render();
   }
@@ -406,6 +409,7 @@ input[type=date]{color-scheme:light}
       if (F.tipo !== 'ALL' && l.tipo !== F.tipo) continue;
       if (F.obras.length && !F.obras.includes(l.letra)) continue;
       if (F.rubros.length && !F.rubros.includes(l.tipo + '|' + l.rubro)) continue;
+      if (F.tipo === 'MO' && F.contr && pkey(l.persona) !== F.contr) continue;
       const base = fold([l.letra, l.obra, l.rubro, l.rubroOrig].join(' '));
       const r = Object.assign({}, l);
       if (l.tipo === 'MO') {
@@ -515,6 +519,7 @@ input[type=date]{color-scheme:light}
         <span><span class="flab">Agrupar por</span> ${seg('vista', [['rubro', 'Rubro'], ['obra', 'Obra'], ['persona', F.tipo === 'MAT' ? 'Proveedor' : F.tipo === 'MO' ? 'Contratista' : 'Contratista / proveedor'], ['matriz', 'Matriz rubro × obra'], ['usd', 'US$/m² por obra']])}</span>
       </div>
       <div class="frow">
+        ${F.tipo === 'MO' ? `<span title="Elegí un contratista para ver su resumen en todas las obras"><span class="flab">Contratista</span> <select id="fcontr"><option value="">Todos</option>${[...new Map(LINES.filter((l) => l.tipo === 'MO' && pkey(l.persona)).map((l) => [pkey(l.persona), l.persona.trim()])).entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, t]) => `<option value="${esc(k)}" ${F.contr === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></span>` : ''}
         <input type="search" id="fq" placeholder="Buscar contratista, proveedor, material, obra…" value="${esc(F.q)}">
         <span><span class="flab">Pagos desde</span> <input type="date" id="fdesde" value="${esc(F.desde)}"></span>
         <span><span class="flab">hasta</span> <input type="date" id="fhasta" value="${esc(F.hasta)}"></span>
@@ -753,6 +758,30 @@ input[type=date]{color-scheme:light}
     return h;
   }
 
+  // ---------- resumen de un contratista en todas las obras (M.O. + contratista elegido) ----------
+  // Saldo por pagar = lo que falta en las obras donde no llegó al presupuesto; pagado de más = lo que se pasó donde sí.
+  function resumenContratista(rows) {
+    const nom = (LINES.find((l) => l.tipo === 'MO' && pkey(l.persona) === F.contr) || {}).persona || F.contr;
+    if (!rows.length) return `<div class="rc"><div class="rc-tit">${esc(nom)}</div><div class="dim">Sin datos con estos filtros.</div></div>`;
+    let pag = 0, pres = 0, pagConPres = 0, falta = 0, demas = 0, sinPres = 0; let ult = null;
+    const ls = rows.slice().sort((a, b) => a.letra.localeCompare(b.letra) || a.rubro.localeCompare(b.rubro));
+    for (const r of ls) {
+      pag += r.pagadoTot;
+      if (r.presup != null) { pres += r.presup; pagConPres += r.pagadoTot; if (r.saldo > 0.5) falta += r.saldo; else if (r.saldo < -0.5) demas -= r.saldo; }
+      else sinPres += r.pagadoTot;
+      for (const p of r.pagos) if (p.ms != null && (ult == null || p.ms > ult)) ult = p.ms;
+    }
+    const obras = new Set(ls.map((r) => r.letra)).size;
+    const k = (l, v, s, cls) => `<div class="kpi ${cls || ''}"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div>${s ? `<div class="kpi-s">${s}</div>` : ''}</div>`;
+    const filas = ls.map((r) => `<tr><td>${letraTag(r.letra)}${esc(r.obra)} <span class="dim">· ${esc(r.rubro)}</span></td><td class="num">${r.presup != null ? f$(r.presup) : '<span class="dim">sin cargar</span>'}</td><td class="num"><b>${f$(r.pagadoTot)}</b></td>
+      <td class="num ${r.saldo != null && r.saldo > 0.5 ? '' : 'dim'}">${r.saldo != null && r.saldo > 0.5 ? f$(r.saldo) : '—'}</td><td class="num ${r.saldo != null && r.saldo < -0.5 ? 'red' : 'dim'}">${r.saldo != null && r.saldo < -0.5 ? f$(-r.saldo) : '—'}</td><td class="num pc">${fP(r.pct)}${barra(r.pct)}</td></tr>`).join('');
+    return `<div class="rc"><div class="rc-tit">${esc(nom)} <span class="dim">· ${obras} obra${obras !== 1 ? 's' : ''} · ${ls.length} rubro${ls.length !== 1 ? 's' : ''}${ult != null ? ' · último pago ' + fD(ult) : ''}</span></div>
+      <div class="kpis">${k('PAGADO TOTAL', f$(pag), 'todas las obras', 'main')}${k('PRESUPUESTO', pres ? f$(pres) : '—', pres ? 'pagado ' + f$(pagConPres) + ' (' + fP(pagConPres / pres) + ')' : 'sin presupuestos cargados')}${k('SALDO POR PAGAR', f$(falta), 'donde todavía no llegó al presupuesto')}${k('PAGADO DE MÁS', f$(demas), 'donde se pasó del presupuesto', demas > 0.5 ? 'bad' : '')}${sinPres > 0.5 ? k('SIN PRESUPUESTO', f$(sinPres), 'pagado en obras sin presupuesto cargado') : ''}</div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Obra · rubro</th><th class="num">Presupuesto</th><th class="num">Pagado</th><th class="num">Saldo por pagar</th><th class="num">Pagado de más</th><th class="num">% pagado</th></tr></thead><tbody>${filas}
+      <tr class="tot"><td>Total</td><td class="num">${pres ? f$(pres) : '—'}</td><td class="num">${f$(pag)}</td><td class="num">${f$(falta)}</td><td class="num ${demas > 0.5 ? 'red' : ''}">${f$(demas)}</td><td class="num pc">${pres ? fP(pagConPres / pres) : '—'}</td></tr></tbody></table></div>
+      <div class="hint" style="margin-top:6px">Saldo y «de más» se calculan obra por obra (lo que sobra en una no compensa lo que falta en otra). Presupuestos en US$ pasados a pesos al dólar de hoy.</div></div>`;
+  }
+
   function render() {
     const { rows, conFecha } = filtrar();
     CF = conFecha;
@@ -776,7 +805,8 @@ input[type=date]{color-scheme:light}
     if (F.tipo === 'ALL') kp += k('TOTAL PAGADO', f$(t.pagado), 'mano de obra + materiales');
     const pd = ponderado(rows);
     kp += k('US$/m² PROMEDIO PONDERADO', fUS(pd.usdm2), pd.n ? `${pd.n} obra${pd.n !== 1 ? 's' : ''} · ${Math.round(pd.sup).toLocaleString('es-AR')} m² · ${fUS(pd.usd)}` : 'sin obras con dólares', 'usd');
-    $('kpis').innerHTML = kp;
+    $('kpis').innerHTML = F.tipo === 'MO' && F.contr ? '' : kp;
+    $('resumen-contr').innerHTML = F.tipo === 'MO' && F.contr ? resumenContratista(rows) : '';
 
     const av = [];
     const falt = OBRAS.filter((o) => o.faltan && o.faltan.length);
@@ -813,13 +843,13 @@ input[type=date]{color-scheme:light}
   }
 
   // ---------- eventos ----------
-  const F_IDS = { fq: 'q', fdesde: 'desde', fhasta: 'hasta', festado: 'estado', fmetrica: 'metrica', ftc: 'tc', ftcfijo: 'tcFijo' };
+  const F_IDS = { fcontr: 'contr', fq: 'q', fdesde: 'desde', fhasta: 'hasta', festado: 'estado', fmetrica: 'metrica', ftc: 'tc', ftcfijo: 'tcFijo' };
   let qTimer = null;
   document.addEventListener('input', (e) => {
     const k = F_IDS[e.target.id];
     if (!k) return;
     F[k] = e.target.value; saveF();
-    if (k === 'tc') { pintarFiltros(); render(); return; }
+    if (k === 'tc' || k === 'contr') { pintarFiltros(); render(); return; }
     if (k === 'q' || k === 'tcFijo') { clearTimeout(qTimer); qTimer = setTimeout(render, 250); } else render();
   });
   document.addEventListener('click', (e) => {
