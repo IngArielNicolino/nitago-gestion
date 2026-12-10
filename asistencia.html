@@ -302,6 +302,7 @@ tr.obra-head td{border-top-width:6px}
     </div>
     <button class="btn btn-ghost btn-sm" onclick="navWeek(1)">Sig. ▶</button>
     <button class="btn btn-success btn-sm" onclick="openNewWeek()">+ Nueva Semana</button>
+    <button class="btn btn-ghost btn-sm" id="btn-borrar-semana" onclick="deleteCurrentWeek()" title="Borrar la semana que se está viendo (solo la última)">🗑 Borrar semana</button>
     <div id="sync-badge" onclick="forceSyncNow()" title="Clic para sincronizar ahora" style="background:#64748b;color:white;padding:5px 12px;border-radius:14px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;border:1.5px solid rgba(255,255,255,0.3);margin-left:4px">📡 Conectando...</div>
   </div>
 </div>
@@ -1279,7 +1280,8 @@ function addDays(dateStr, n) {
 
 function fmtDate(dateStr) {
   if (!dateStr) return '';
-  const d = new Date(dateStr);
+  // 'AAAA-MM-DD' se toma como día local (new Date('AAAA-MM-DD') es UTC y en Argentina daba el día anterior)
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? new Date(dateStr + 'T12:00:00') : new Date(dateStr);
   return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
 }
 
@@ -1988,6 +1990,32 @@ function confirmNewWeek() {
   updateWeekHeader();
   renderTable();
   showToast(`✅ Semana ${nextWeek} creada · Obras, categorías y deudas copiadas de semana ${prevWeek}`, '#059669');
+}
+
+// Borra la semana que se está viendo. Solo la última que existe: borrar una del medio cortaría
+// la cadena de deudas (cada semana arrastra la deuda de la anterior).
+function deleteCurrentWeek() {
+  const wk = state.currentWeek;
+  const nums = Object.keys(state.weeks || {}).map(Number).filter(n => !isNaN(n) && n > 0);
+  const max = nums.length ? Math.max(...nums) : 0;
+  if (!state.weeks[wk]) { showToast('Esta semana no existe', '#dc2626'); return; }
+  if (wk !== max) { showToast(`Solo se puede borrar la última semana (${max}). Andá a esa y borrá de atrás para adelante`, '#dc2626'); return; }
+  if (nums.length <= 1) { showToast('Es la única semana: no se puede borrar', '#dc2626'); return; }
+  const wd = state.weeks[wk];
+  const hoyIso = new Date().toISOString().slice(0, 10);
+  const empezo = wd.startDate && wd.startDate <= hoyIso;
+  if (!confirm(`¿Borrar la Semana ${wk} (${fmtDate(wd.startDate)} al ${fmtDate(wd.endDate)})?\n\n` +
+    `Se pierde todo lo cargado en esa semana (asistencia, obras, vales, extras). No se puede deshacer.` +
+    (empezo ? `\n\n⚠ OJO: esta semana ya empezó, puede tener asistencia real cargada.` : ''))) return;
+  delete state.weeks[wk];
+  const quedan = nums.filter(n => n !== wk);
+  state.currentWeek = Math.max(...quedan);
+  saveState();
+  // Los totales por obra que esa semana había publicado (albañilería automática) también se borran
+  fetch(FB_TOTALES_URL + 's' + wk + '.json', { method: 'DELETE' }).catch(e => console.warn('totales', e));
+  updateWeekHeader();
+  renderTable();
+  showToast(`🗑 Semana ${wk} borrada`, '#059669');
 }
 
 // ─────────────────────────────────────────────
