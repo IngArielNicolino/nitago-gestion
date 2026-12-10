@@ -1445,13 +1445,13 @@ function renderTable() {
       <td class="amt" style="font-weight:700">${c.dias > 0 ? c.dias.toLocaleString('es-AR', {maximumFractionDigits:2}) : '—'}</td>
       <td class="amt amt-total"${c.bonos > 0 ? ` title="Incluye ${bonosTexto(weekNum, w.id)}"` : ''}>${c.total > 0 ? fmt(c.total) : '—'}${c.bonos > 0 ? `<div class="bono-tag">🎁 ${fmt(c.bonos)}</div>` : ''}</td>
       <td class="amt" onclick="event.stopPropagation()" style="cursor:default">
-        <input class="vales-inp" type="text" inputmode="numeric" value="${fmtMoneyVal(c.vales)}" placeholder="$ 0" title="Vales / adelantos de la semana (Enter: siguiente)" oninput="onValesInline(${w.id},this)" onblur="flushInlineSave()" onkeydown="inlineKey(event,this)">
+        <input class="vales-inp" type="text" inputmode="numeric" value="${fmtMoneyVal(c.vales)}" placeholder="$ 0" title="Vales / adelantos de la semana (Enter o flechas: moverse)" oninput="onValesInline(${w.id},this)" onblur="flushInlineSave()" onkeydown="inlineKey(event,this)">
       </td>
       <td class="amt ${c.descDeuda > 0 ? 'amt-deuda' : 'amt-0'}">${c.descDeuda > 0 ? fmt(c.descDeuda) : '—'}</td>
       <td class="amt ${c.prestDeuda > 0 ? 'amt-prest' : 'amt-0'}">${c.prestDeuda > 0 ? fmt(c.prestDeuda) : '—'}</td>
       <td class="amt ${deudaClass}">${c.deudaNueva > 0 ? fmt(c.deudaNueva) : '—'}</td>
       <td class="amt" onclick="event.stopPropagation()" style="cursor:default">
-        <input class="cig-inp" type="text" inputmode="numeric" maxlength="3" value="${c.cigCant > 0 ? c.cigCant : ''}" placeholder="0" title="Etiquetas de cigarrillos compradas esta semana (Enter: siguiente)" oninput="onCigInline(${w.id},this)" onblur="flushInlineSave()" onkeydown="inlineKey(event,this)">
+        <input class="cig-inp" type="text" inputmode="numeric" maxlength="3" value="${c.cigCant > 0 ? c.cigCant : ''}" placeholder="0" title="Etiquetas de cigarrillos compradas esta semana (Enter o flechas: moverse)" oninput="onCigInline(${w.id},this)" onblur="flushInlineSave()" onkeydown="inlineKey(event,this)">
         <div class="${cigAmtClass(c)}" id="cig-amt-${w.id}">${cigAmtText(c)}</div>
       </td>
       <td class="amt ${netoClass}" id="neto-${w.id}">${fmtAlways(c.neto)}</td>
@@ -1834,7 +1834,7 @@ function toggleDayQuick(wid, dayIdx) {
 // ── Carga rápida desde la tabla (vales y cigarrillos) ──
 // Se actualiza la fila y los totales en el lugar (sin re-renderizar, para no perder
 // el foco del casillero) y se guarda 800 ms después de la última tecla o al salir.
-// Enter baja al mismo casillero del trabajador de abajo; Shift+Enter sube.
+// Enter/↓ baja al mismo casillero del trabajador de abajo; Shift+Enter/↑ sube.
 let inlineSaveTimer = null;
 function scheduleInlineSave() {
   clearTimeout(inlineSaveTimer);
@@ -1881,12 +1881,36 @@ function refreshInlineRow(wid) {
   const fn = document.getElementById('ft-neto');
   if (fn) fn.textContent = fmtAlways(neto);
 }
+// Flechas como en Excel: ↑/↓ mismo casillero de la fila de arriba/abajo;
+// ←/→ pasan a vales/cigarrillos de la misma fila cuando el cursor está en el borde
+// del texto (o todo seleccionado, como queda al entrar a la celda).
 function inlineKey(e, el) {
-  if (e.key !== 'Enter') return;
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key;
+  let dFila = 0, dCol = 0;
+  if (k === 'Enter') dFila = e.shiftKey ? -1 : 1;
+  else if (k === 'ArrowDown') dFila = 1;
+  else if (k === 'ArrowUp') dFila = -1;
+  else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+    if (e.shiftKey) return;
+    const len = el.value.length, a = el.selectionStart, b = el.selectionEnd;
+    const todo = a === 0 && b === len;
+    if (k === 'ArrowLeft' && !(todo || (a === 0 && b === 0))) return;
+    if (k === 'ArrowRight' && !(todo || (a === len && b === len))) return;
+    dCol = k === 'ArrowLeft' ? -1 : 1;
+  } else return;
   e.preventDefault();
-  const all = Array.from(document.querySelectorAll('#table-body input.' + el.classList[0]));
-  const next = all[all.indexOf(el) + (e.shiftKey ? -1 : 1)];
-  if (next) { next.focus(); next.select(); } else el.blur();
+  let dest = null;
+  if (dFila) {
+    const all = Array.from(document.querySelectorAll('#table-body input.' + el.classList[0]));
+    dest = all[all.indexOf(el) + dFila];
+    if (!dest) { if (k === 'Enter') el.blur(); return; }
+  } else {
+    const fila = Array.from(el.closest('tr').querySelectorAll('input.vales-inp, input.cig-inp'));
+    dest = fila[fila.indexOf(el) + dCol];
+    if (!dest) return;
+  }
+  dest.focus(); dest.select();
 }
 function onCigPrecioInput(el) {
   if (!state.cigPrecios || typeof state.cigPrecios !== 'object' || Array.isArray(state.cigPrecios)) state.cigPrecios = {};
