@@ -130,6 +130,9 @@ input[type=date]{color-scheme:light}
 .mtx td.tc{background:#d3dde9}
 @page{size:A4;margin:10mm}
 .bar{background:#aebdd0}
+.det td{background:#eef3f8}
+.det table td{background:none}
+.tbl tr.ln:hover td{background:#d6e0ec}
 @media print{
  :root{--bg:#fff;--card:#fff;--card2:#f1f3f5;--tx:#111;--dim:#555;--ac:#0d47a1;--mat:#5b3fa8;--good:#1b5e20;--bad:#b71c1c;--warn:#8a4d06;--line:#bbb}
  body{font-size:9.5px;padding:0}
@@ -549,7 +552,7 @@ input[type=date]{color-scheme:light}
       let acc = 0;
       return `${r.notas.length ? `<div class="dim" style="margin-bottom:6px">Notas de la planilla: ${esc(r.notas.join(' · '))}</div>` : ''}
         <table><tr><th>Fecha</th><th class="num">Monto</th><th class="num">Acumulado</th><th>Nota</th></tr>
-        ${ps.map((p) => { acc += p.monto; return `<tr><td>${p.ms != null ? fD(p.ms) : esc(p.txt) || '<span class="dim">sin fecha</span>'}</td><td class="num">${f$(p.monto)}</td><td class="num dim">${f$(acc)}</td><td class="dim">${esc(p.ms != null ? p.nota : [p.txt, p.nota].filter(Boolean).join(' · '))}</td></tr>`; }).join('')}
+        ${ps.map((p) => { acc += p.monto; return `<tr><td>${p.ms != null ? fD(p.ms) : esc(p.txt) || '<span class="dim">sin fecha</span>'}</td><td class="num">${f$(p.monto)}</td><td class="num dim">${f$(acc)}</td><td class="dim">${esc(p.ms != null ? p.nota : [...new Set([p.txt, p.nota].filter(Boolean))].join(' · '))}</td></tr>`; }).join('')}
         <tr><td><b>${ps.length} pago${ps.length > 1 ? 's' : ''}</b></td><td class="num"><b>${f$(acc)}</b></td><td></td><td></td></tr></table>`;
     }
     if (!r.itemsF.length) return '<span class="dim">La planilla no tiene renglones cargados en este bloque (solo el total).</span>';
