@@ -228,11 +228,6 @@ tr.worker-row:hover td{border-bottom-color:#dbeafe}
 .aumento-hint{font-size:11px;color:#92400e}
 
 /* ── Obras Manager ── */
-.obra-mgr-row{display:grid;grid-template-columns:52px 1fr auto auto;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #f1f5f9}
-.obra-mgr-row:last-child{border-bottom:none}
-.obra-code-badge{background:#0369a1;color:white;font-weight:900;font-size:14px;padding:3px 9px;border-radius:6px;text-align:center}
-.obra-desc-input{border:1px solid #e2e8f0;border-radius:5px;padding:6px 8px;font-size:13px;outline:none;width:100%;background:white;color:#1e293b}
-.obra-desc-input:focus{border-color:#0369a1}
 .dm-custom-inp{display:none;width:72px;border:1px solid #bae6fd;border-radius:4px;padding:4px 6px;font-size:12px;margin-top:3px;outline:none;background:#f0f9ff}
 .dm-custom-inp:focus{border-color:#0369a1}
 /* La fila donde se está tipeando (vales, cigarrillos…) se pinta igual que con el mouse */
@@ -371,16 +366,11 @@ tr.obra-head td{border-top-width:6px}
   <div class="toolbar-sep"></div>
   <button class="btn btn-warning btn-sm" onclick="openCatConfig()">⚙️ Categorías y Jornales</button>
   <button class="btn btn-sm btn-dark" onclick="openWorkerMgr()">👷 Trabajadores</button>
-  <button class="btn btn-sm" style="background:#0369a1;color:white" onclick="openObrasMgr()">🏗️ Gestionar Obras</button>
-  <button class="btn btn-sm" style="background:#0e7490;color:white" onclick="importObrasFromMaestra()">📥 Importar Obras</button>
   <button class="btn btn-sm" style="background:#7c3aed;color:white" onclick="openTotalObras()">📊 Total por Obra</button>
   <button class="btn btn-dark btn-sm" onclick="exportResumen()">🖨️ Imprimir Reporte</button>
   <button class="btn btn-sm" style="background:#dc2626;color:white" onclick="openDeudas()" id="btn-deudas">💰 Deudas</button>
   <button class="btn btn-sm" style="background:#b45309;color:white" onclick="openFaltas()">📉 Historial Faltas</button>
   <button class="btn btn-sm" style="background:#059669;color:white" onclick="imprimirSemanaNueva()">📋 Imprimir Semana Nueva</button>
-  <button class="btn btn-sm" style="background:#0ea5e9;color:white" onclick="guardarDatos()" title="Exportar datos como archivo (respaldo o para compartir sin internet)">💾 Exportar JSON</button>
-  <button class="btn btn-sm" style="background:#8b5cf6;color:white" onclick="document.getElementById('import-json-input').click()" title="Importar datos desde archivo (respaldo)">📂 Importar JSON</button>
-  <input type="file" id="import-json-input" accept=".json" style="display:none" onchange="cargarDatos(event)">
 </div>
 
 <!-- FIJOS: capataz general y Mauro (fuera de la lista; se reparten entre obras en el reporte) -->
@@ -551,42 +541,6 @@ tr.obra-head td{border-top-width:6px}
 
 <!-- PRINT FRAME -->
 <div id="print-frame"></div>
-
-<!-- OBRAS MANAGER MODAL -->
-<div class="modal-overlay" id="obrmgr-modal">
-  <div class="modal" style="width:580px">
-    <div class="modal-header" style="background:#0369a1">
-      <div>
-        <h2>🏗️ Gestión de Obras</h2>
-        <div class="sub" id="obrmgr-count">—</div>
-      </div>
-      <button class="close-btn" onclick="closeObrasMgr()">×</button>
-    </div>
-    <div class="modal-body" style="padding:14px">
-      <!-- Add obra form -->
-      <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:12px;margin-bottom:14px">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#0369a1;margin-bottom:8px">Agregar Nueva Obra</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
-          <div style="min-width:80px">
-            <div style="font-size:11px;color:#64748b;margin-bottom:3px">Código (1-2 letras)</div>
-            <input id="ob-new-code" type="text" class="search-input" style="width:80px;text-transform:uppercase;font-weight:800;font-size:15px" maxlength="2" placeholder="Ej: W">
-          </div>
-          <div style="flex:1;min-width:220px">
-            <div style="font-size:11px;color:#64748b;margin-bottom:3px">Descripción</div>
-            <input id="ob-new-desc" type="text" class="search-input" style="width:100%" placeholder="Ej: TERRAZAS – Obra M05 L12">
-          </div>
-          <button class="btn btn-success" onclick="addObra()">+ Agregar</button>
-        </div>
-      </div>
-      <!-- Obras list -->
-      <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#64748b;margin-bottom:6px">Obras Activas</div>
-      <div id="obrmgr-list" style="max-height:420px;overflow-y:auto"></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn" style="background:#f1f5f9;color:#475569;border:none;font-weight:700" onclick="closeObrasMgr()">Cerrar</button>
-    </div>
-  </div>
-</div>
 
 <!-- REPORTE PDF MODAL -->
 <div class="modal-overlay" id="pdf-modal">
@@ -1100,7 +1054,7 @@ function grupoColor(k) { return k === '#K' ? '#1e293b' : (k === '' ? '#64748b' :
 function grupoInfo(k) {
   if (k === '#K') return { letra: '', titulo: 'CAPATAZ GENERAL · todas las obras' }; // sin letra: no es una obra
   if (k === '') return { letra: '—', titulo: 'SIN OBRA ASIGNADA' };
-  return { letra: k, titulo: getObras()[k] || ('Obra ' + k) };
+  return { letra: k, titulo: nombreObra(k) || ('Obra ' + k) };
 }
 // Obra que va a tener cada trabajador en la semana nueva (misma regla que al crearla)
 function obraSemanaSiguiente(w, prevWeek) {
@@ -1117,7 +1071,20 @@ function obraSemanaSiguiente(w, prevWeek) {
 function ordOf(w) { return (typeof w.ord === 'number') ? w.ord : w.id; }
 function nextOrd() { return Math.max(0, ...getWorkerList().map(ordOf)) + 1; }
 // Returns active obras dict (from state if customized, else default OBRAS)
-function getObras() { return (state.obras != null) ? state.obras : OBRAS; }
+// Las obras salen de la app (Obras): las activas para elegir (leyenda, filtro, alta de trabajador, combustible) y
+// todas (también terminadas/archivadas) para poner nombre a las letras de semanas viejas. Sin obras de la app
+// (capataz, o abierta suelta) queda la lista guardada en la planilla, como antes.
+function obrasApp() { try { const a = __APP && __APP.obras ? __APP.obras() : null; return (a && a.todas && Object.keys(a.todas).length) ? a : null; } catch (e) { return null; } }
+function getObras() { const a = obrasApp(); if (a) return a.activas; return (state.obras != null) ? state.obras : OBRAS; }
+function nombreObra(code) { const a = obrasApp(); return (a && a.todas[code]) || (state.obras || {})[code] || OBRAS[code] || ''; }
+// La app avisa cuando cambian sus obras (alta, cierre, archivo): se rehace la leyenda y el filtro sin tocar la tabla.
+let __obrasClave = '';
+function refrescarObras() {
+  const clave = JSON.stringify(getObras()); if (clave === __obrasClave) return;
+  const filt = document.getElementById('filter-obra'); const v = filt ? filt.value : '';
+  buildObrasLegend();
+  if (filt) { filt.value = v; if (filt.value !== v) renderTable(); }
+}
 function nextWorkerId() {
   const ids = getWorkers().map(w => w.id);
   return ids.length ? Math.max(...ids) + 1 : 1;
@@ -2077,6 +2044,7 @@ function updateWeekHeader() {
 // OBRAS LEGEND & FILTER
 // ─────────────────────────────────────────────
 function buildObrasLegend() {
+  __obrasClave = JSON.stringify(getObras());
   const leg = document.getElementById('obras-legend');
   const filt = document.getElementById('filter-obra');
   let html = '<div class="obras-legend">';
@@ -2181,7 +2149,7 @@ function exportResumen() {
   let rowIdx = 0;
 
   sortedObraKeys.forEach(obraKey => {
-    const obraName = obraKey !== '—' ? (getObras()[obraKey] || obraKey) : 'Sin obra asignada';
+    const obraName = obraKey !== '—' ? (nombreObra(obraKey) || obraKey) : 'Sin obra asignada';
     const groupWorkers = obraGroups[obraKey];
     let groupNeto = 0;
     groupWorkers.forEach(w => { groupNeto += calcWorker(w.id, weekNum).neto; });
@@ -2948,72 +2916,6 @@ function removeWorker(id, name) {
 }
 
 // ─────────────────────────────────────────────
-// OBRAS MANAGER
-// ─────────────────────────────────────────────
-function openObrasMgr() {
-  if (state.obras == null) state.obras = { ...OBRAS }; // inicializar desde defaults
-  renderObrasMgr();
-  document.getElementById('obrmgr-modal').classList.add('open');
-}
-function closeObrasMgr() {
-  document.getElementById('obrmgr-modal').classList.remove('open');
-  buildObrasLegend();  // refrescar leyenda + filtro
-  renderTable();
-}
-function renderObrasMgr() {
-  const obras = getObras();
-  const sorted = Object.entries(obras).sort((a,b) => a[0].localeCompare(b[0]));
-  document.getElementById('obrmgr-count').textContent = `${sorted.length} obras activas`;
-  let html = '';
-  sorted.forEach(([code, desc]) => {
-    html += `<div class="obra-mgr-row">
-      <span class="obra-code-badge">${code}</span>
-      <input class="obra-desc-input" type="text" id="ob-desc-${code}" value="${desc}"
-        onchange="updateObraDesc('${code}',this.value)" placeholder="Descripción de la obra">
-      <button class="btn btn-sm" style="background:#dbeafe;color:#1d4ed8;border:none;white-space:nowrap"
-        onclick="updateObraDesc('${code}',document.getElementById('ob-desc-${code}').value)">💾 Guardar</button>
-      <button class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none"
-        onclick="deleteObra('${code}','${desc}')">✕</button>
-    </div>`;
-  });
-  document.getElementById('obrmgr-list').innerHTML = html || '<div style="color:#94a3b8;text-align:center;padding:20px">No hay obras cargadas.</div>';
-}
-function addObra() {
-  const codeEl = document.getElementById('ob-new-code');
-  const descEl = document.getElementById('ob-new-desc');
-  const code = codeEl.value.trim().toUpperCase();
-  const desc = descEl.value.trim();
-  if (!code) { codeEl.style.borderColor='#dc2626'; setTimeout(()=>codeEl.style.borderColor='',1500); return; }
-  if (!desc)  { descEl.style.borderColor='#dc2626'; setTimeout(()=>descEl.style.borderColor='',1500); return; }
-  if (state.obras == null) state.obras = { ...OBRAS };
-  if (state.obras[code]) {
-    if (!confirm(`El código "${code}" ya existe (${state.obras[code]}). ¿Reemplazarlo?`)) return;
-  }
-  state.obras[code] = desc;
-  saveState();
-  codeEl.value = '';
-  descEl.value = '';
-  renderObrasMgr();
-  showToast(`✅ Obra ${code} agregada`, '#0369a1');
-}
-function updateObraDesc(code, newDesc) {
-  if (!newDesc.trim()) { showToast('La descripción no puede estar vacía', '#dc2626'); return; }
-  if (state.obras == null) state.obras = { ...OBRAS };
-  state.obras[code] = newDesc.trim();
-  saveState();
-  renderObrasMgr();
-  showToast(`✅ Obra ${code} actualizada`, '#0369a1');
-}
-function deleteObra(code, desc) {
-  if (!confirm(`¿Eliminar la obra "${code} – ${desc}"?\n\nLos datos de asistencia que ya usan esta clave se conservan.`)) return;
-  if (state.obras == null) state.obras = { ...OBRAS };
-  delete state.obras[code];
-  saveState();
-  renderObrasMgr();
-  showToast(`Obra ${code} eliminada`, '#64748b');
-}
-
-// ─────────────────────────────────────────────
 // REPORTE PDF (preview + imprimir)
 // ─────────────────────────────────────────────
 function abrirReportePDF() {
@@ -3076,7 +2978,7 @@ function abrirReportePDF() {
   let oRows = '';
   sortedObras.forEach(([code, data], idx) => {
     const bg = idx%2===0 ? 'white' : '#f5f3ff';
-    const obraName = getObras()[code] || code;
+    const obraName = nombreObra(code) || code;
     oRows += `<tr style="background:${bg}">
       <td style="padding:6px 10px;font-size:14px;font-weight:900;color:#4c1d95;border-bottom:1px solid #ede9fe">${code}</td>
       <td style="padding:6px 10px;font-weight:600;color:#1e293b;border-bottom:1px solid #ede9fe;font-size:12px">${obraName}</td>
@@ -3470,7 +3372,7 @@ function openTotalObras() {
     html += `<div style="text-align:center;padding:30px;color:#94a3b8">No hay obras asignadas esta semana.</div>`;
   } else {
     sorted.forEach(([code, data]) => {
-      const obraName = getObras()[code] || code;
+      const obraName = nombreObra(code) || code;
       const pct = grandTotal > 0 ? (data.total / grandTotal * 100).toFixed(1) : 0;
       html += `
       <div style="border:1px solid #e2e8f0;border-radius:8px;margin-bottom:10px;overflow:hidden">
@@ -3552,7 +3454,7 @@ function printTotalObras() {
 
   let rows = '';
   sorted.forEach(([code, data], idx) => {
-    const obraName = getObras()[code] || code;
+    const obraName = nombreObra(code) || code;
     const bg = idx % 2 === 0 ? '#ffffff' : '#f5f3ff';
     rows += `<tr style="background:${bg}">
       <td style="padding:10px 14px;font-size:15px;font-weight:900;color:#4c1d95;border-bottom:1px solid #e2e8f0">${code}</td>
@@ -4290,7 +4192,7 @@ function renderFaltasObra() {
   }).filter(f => f.base > 0).sort((a,b) => b.pct - a.pct);
   const obras = getObras();
   const colsO = [
-    { k:'obra', label:'OBRA', tipo:'txt', get:f => f.code === '—' ? '— Sin obra asignada' : `${f.code} ${obras[f.code] || ''}`.trim() },
+    { k:'obra', label:'OBRA', tipo:'txt', get:f => f.code === '—' ? '— Sin obra asignada' : `${f.code} ${nombreObra(f.code)}`.trim() },
     { k:'personal', label:'PERSONAL', tipo:'num', get:f => f.workers.size },
     { k:'ok', label:'JORNADAS OK', tipo:'num', get:f => f.trabajados },
     { k:'faltas', label:'FALTAS', tipo:'num', get:f => f.faltados },
@@ -4597,79 +4499,6 @@ async function parseZipXlsx(ab) {
   return files;
 }
 
-async function importObrasFromMaestra() {
-  try {
-    let file;
-    if (window.showOpenFilePicker) {
-      const [fh] = await window.showOpenFilePicker({
-        types: [{ description: 'Planilla Maestra', accept: {
-          'application/vnd.ms-excel.sheet.macroEnabled.12': ['.xlsm'],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx']
-        }}]
-      });
-      file = await fh.getFile();
-    } else {
-      file = await new Promise((res, rej) => {
-        const inp = document.createElement('input');
-        inp.type='file'; inp.accept='.xlsm,.xlsx';
-        inp.onchange = e => e.target.files[0] ? res(e.target.files[0]) : rej(new Error('Cancelado'));
-        inp.click();
-      });
-    }
-
-    showToast('⏳ Leyendo archivo...', '#64748b');
-    const zip = await parseZipXlsx(await file.arrayBuffer());
-
-    // Shared strings
-    const strings = [];
-    if (zip['xl/sharedStrings.xml']) {
-      new DOMParser().parseFromString(zip['xl/sharedStrings.xml'],'text/xml')
-        .querySelectorAll('si').forEach(si => strings.push([...si.querySelectorAll('t')].map(t=>t.textContent).join('')));
-    }
-
-    // Encontrar hoja OBRAS
-    const wbDoc = new DOMParser().parseFromString(zip['xl/workbook.xml'],'text/xml');
-    const RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-    const obrasEl = [...wbDoc.querySelectorAll('sheet')].find(s => s.getAttribute('name').toUpperCase()==='OBRAS');
-    if (!obrasEl) throw new Error('No se encontró la hoja OBRAS en el archivo');
-
-    const rId = obrasEl.getAttributeNS(RNS,'id') || obrasEl.getAttribute('r:id');
-    const relsDoc = new DOMParser().parseFromString(zip['xl/_rels/workbook.xml.rels'],'text/xml');
-    const relEl = [...relsDoc.querySelectorAll('Relationship')].find(r => r.getAttribute('Id')===rId);
-    const target = relEl ? relEl.getAttribute('Target') : 'worksheets/sheet1.xml';
-    const sheetPath = 'xl/' + target.replace(/^\/xl\//,'').replace(/^xl\//,'');
-
-    if (!zip[sheetPath]) throw new Error('No se pudo leer la hoja OBRAS');
-
-    // Extraer obras: col A = letra, col B = nombre, desde fila 4
-    const obras = {};
-    new DOMParser().parseFromString(zip[sheetPath],'text/xml').querySelectorAll('row').forEach(row => {
-      if (parseInt(row.getAttribute('r')||0) < 4) return;
-      const cells = {};
-      row.querySelectorAll('c').forEach(c => {
-        const col = (c.getAttribute('r')||'').replace(/[0-9]/g,'');
-        const vEl = c.querySelector('v');
-        if (!vEl) return;
-        cells[col] = c.getAttribute('t')==='s' ? (strings[parseInt(vEl.textContent)]||'') : vEl.textContent;
-      });
-      const letra = (cells['A']||'').trim().toUpperCase();
-      const desc  = (cells['B']||'').trim();
-      if (letra && desc && letra.length<=2 && /^[A-Z]+$/.test(letra)) obras[letra] = desc;
-    });
-
-    const count = Object.keys(obras).length;
-    if (count===0) throw new Error('No se encontraron obras válidas en la hoja OBRAS');
-
-    state.obras = obras;
-    saveState();
-    buildObrasLegend();
-    renderTable();
-    showToast(`✅ ${count} obras importadas desde ${file.name}`, '#059669');
-  } catch(e) {
-    if (e.name==='AbortError') return;
-    showToast('❌ ' + e.message, '#dc2626');
-  }
-}
 
 // ─────────────────────────────────────────────
 
@@ -4936,7 +4765,7 @@ function imprimirPlanilla() {
     const bg = idx % 2 === 0 ? 'white' : '#f5f3ff';
     oRows += `<tr style="background:${bg}">
       <td style="padding:7px 10px;font-size:14px;font-weight:900;color:#4c1d95;border-bottom:1px solid #ede9fe">${code}</td>
-      <td style="padding:7px 10px;font-weight:600;color:#1e293b;border-bottom:1px solid #ede9fe;font-size:12px">${getObras()[code] || code}</td>
+      <td style="padding:7px 10px;font-weight:600;color:#1e293b;border-bottom:1px solid #ede9fe;font-size:12px">${nombreObra(code) || code}</td>
       <td style="padding:7px 10px;text-align:center;color:#475569;border-bottom:1px solid #ede9fe;font-size:12px">${data.workers.size}</td>
       <td style="padding:7px 10px;text-align:center;color:#475569;border-bottom:1px solid #ede9fe;font-size:12px">${data.dias.toLocaleString('es-AR',{maximumFractionDigits:1})}</td>
       <td style="padding:7px 10px;text-align:right;font-size:15px;font-weight:900;color:#4c1d95;border-bottom:1px solid #ede9fe">${fmtAlways(data.total)}</td>
