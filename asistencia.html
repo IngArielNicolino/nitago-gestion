@@ -3422,13 +3422,11 @@ function calcTotalesObra(weekNum) {
 // Publica los totales por obra de la semana en la nube, para que Nitago Gestión los cargue solos como
 // ALBAÑILERIA en cada obra (ya no hay que pasarlos a mano a la maestra ni a las planillas).
 const FB_TOTALES_URL = 'nitago-asis://totalesObra/';
-async function publicarTotalesObra() {
-  try {
-    const ult = lastWeekNum();
-    for (const wk of [ult - 1, ult]) {
-      if (!wk || !state.weeks || !state.weeks[wk]) continue;
+// Totales por obra de una semana, como se publican (null si la semana no existe o no tiene fechas)
+function totalesSemanaObra(wk) {
+      if (!wk || !state.weeks || !state.weeks[wk]) return null;
       const { obraMap, sinObra, wd } = calcTotalesObra(wk);
-      if (!wd || !wd.endDate) continue;
+      if (!wd || !wd.endDate) return null;
       // viernes de pago = el viernes del fin de semana (a mediodía UTC: no depende del huso horario del equipo)
       const f = new Date(wd.endDate + 'T12:00:00Z'); f.setUTCDate(f.getUTCDate() - ((f.getUTCDay() + 2) % 7));
       const viernes = f.toISOString().slice(0, 10);
@@ -3437,11 +3435,19 @@ async function publicarTotalesObra() {
       // PLATA A ENTREGAR de esa semana (lo mismo que la barra de arriba): la app la muestra en el Tablero como lo del viernes
       let aEntregar = null; const prevW = state.currentWeek;
       try { state.currentWeek = wk; const ex = wd.extras || {}; aEntregar = Math.round(calcAentregar(wk, ex.combustible || 0, ex.combustible2 || 0, ex.facturas || 0, ex.entregada || 0)); } catch (e) { aEntregar = null; } finally { state.currentWeek = prevW; }
-      const body = JSON.stringify({ semana: wk, viernes, filas, sinObra: Math.round(sinObra.total), aEntregar, actualizado: Date.now() });
-      await fetch(FB_TOTALES_URL + 's' + wk + '.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body });
+      return { semana: wk, viernes, filas, sinObra: Math.round(sinObra.total), aEntregar, actualizado: Date.now() };
+}
+async function publicarTotalesObra() {
+  try {
+    const ult = lastWeekNum();
+    for (const wk of [ult - 1, ult]) {
+      const t = totalesSemanaObra(wk); if (!t) continue;
+      await fetch(FB_TOTALES_URL + 's' + wk + '.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(t) });
     }
   } catch (e) { console.warn('No se pudieron publicar los totales por obra:', e); }
 }
+// Para el botón «Pasar a albañilería» de la app: la semana abierta y sus totales tal como se ven ahora
+window.__planilla = { semanaAbierta: () => state.currentWeek, totales: (wk) => totalesSemanaObra(wk) };
 
 function openTotalObras() {
   const weekNum = state.currentWeek;
