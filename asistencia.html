@@ -176,6 +176,8 @@ tr.worker-row:hover td{border-bottom-color:#dbeafe}
 .deuda-val{font-size:20px;font-weight:800;color:#dc2626;margin-top:2px}
 .deuda-hint{font-size:10px;color:#94a3b8;margin-top:4px}
 
+.aviso-letras{background:#fef2f2;border-top:2px solid #dc2626;border-bottom:2px solid #dc2626;color:#991b1b;padding:8px 18px;font-size:13px;font-weight:600;line-height:1.4}
+.aviso-letras b{color:#7f1d1d}
 .obras-bar{background:white;border-top:1px solid #e2e8f0;padding:8px 18px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .obras-title{font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;margin-right:4px}
 .obra-ref{background:#eff6ff;border:1px solid #bfdbfe;border-radius:4px;padding:2px 8px;font-size:10px;color:#1e40af;font-weight:700;cursor:default}
@@ -372,6 +374,9 @@ tr.obra-head td{border-top-width:6px}
   <button class="btn btn-sm" style="background:#b45309;color:white" onclick="openFaltas()">📉 Historial Faltas</button>
   <button class="btn btn-sm" style="background:#059669;color:white" onclick="imprimirSemanaNueva()">📋 Imprimir Semana Nueva</button>
 </div>
+
+<!-- AVISO: letras de obra que no son obras activas de la app -->
+<div id="aviso-letras" class="aviso-letras" hidden></div>
 
 <!-- FIJOS: capataz general y Mauro (fuera de la lista; se reparten entre obras en el reporte) -->
 <div id="fijos-bar" class="fijos-bar"></div>
@@ -1079,8 +1084,35 @@ function getObras() { const a = obrasApp(); if (a) return a.activas; return (sta
 function nombreObra(code) { const a = obrasApp(); return (a && a.todas[code]) || (state.obras || {})[code] || OBRAS[code] || ''; }
 // La app avisa cuando cambian sus obras (alta, cierre, archivo): se rehace la leyenda y el filtro sin tocar la tabla.
 let __obrasClave = '';
+// Trabajadores de la semana abierta con una letra que no es obra activa de la app (mal tipeada, o la obra se cerró):
+// aviso rojo arriba de la planilla. Esos jornales no entran a ninguna obra al pasar a albañilería.
+function letrasSinObra(weekNum) {
+  if (!obrasApp()) return {};
+  const activas = getObras(), wd = state.weeks[weekNum], malas = {};
+  if (!wd || !wd.workers) return malas;
+  getWorkers().filter(w => isWorkerActive(w.id)).forEach(w => {
+    const x = wd.workers[w.id]; if (!x || !x.days) return;
+    x.days.forEach(d => {
+      const o = (d.o || '').toUpperCase().trim();
+      if (!o || o.startsWith('#') || activas[o]) return;
+      (malas[o] = malas[o] || new Set()).add(w.name);
+    });
+  });
+  return malas;
+}
+function avisoLetras() {
+  const el = document.getElementById('aviso-letras'); if (!el) return;
+  const malas = letrasSinObra(state.currentWeek), ks = Object.keys(malas).sort();
+  if (!ks.length) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  el.innerHTML = '⚠️ Semana ' + state.currentWeek + ': ' + ks.map(k => {
+    const ns = [...malas[k]]; const nom = nombreObra(k);
+    return 'la letra <b>' + k + '</b>' + (nom ? ' (' + nom + ', no está activa)' : ' no es ninguna obra de la app') + ' — ' + ns.slice(0, 4).join(', ') + (ns.length > 4 ? ' y ' + (ns.length - 4) + ' más' : '');
+  }).join('; ') + '. Corregí la letra o dala de alta en Obras: si no, esos jornales no se cargan a ninguna obra.';
+}
 function refrescarObras() {
   const clave = JSON.stringify(getObras()); if (clave === __obrasClave) return;
+  avisoLetras();
   const filt = document.getElementById('filter-obra'); const v = filt ? filt.value : '';
   buildObrasLegend();
   if (filt) { filt.value = v; if (filt.value !== v) renderTable(); }
@@ -1331,6 +1363,7 @@ function renderFijos() { const box = document.getElementById('fijos-bar'); if (b
 function renderTable() {
   const weekNum = state.currentWeek;
   const wd = getWeekData(weekNum);
+  avisoLetras();
   const search = document.getElementById('search-input').value.toLowerCase();
   const filterCat = document.getElementById('filter-cat').value;
   const filterObra = document.getElementById('filter-obra').value;
@@ -2302,6 +2335,7 @@ function saveLocal() {
 function saveState() {
   dirty = true;
   saveLocal();
+  try { avisoLetras(); } catch (e) { /* sin pantalla todavía */ }
   // Push to Firebase (async, non-blocking)
   pushToFirebase();
 }
