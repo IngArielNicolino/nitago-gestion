@@ -588,6 +588,10 @@ tr.obra-head td{border-top-width:6px}
             </div>
             <div style="font-size:10px;color:#64748b;margin-top:3px">Lo que escribas también filtra la lista de abajo</div>
           </div>
+          <div style="width:110px">
+            <div style="font-size:11px;color:#64748b;margin-bottom:3px">DNI</div>
+            <input id="wk-new-dni" type="text" inputmode="numeric" class="search-input" style="width:100%" placeholder="Opcional" title="Solo para cruzar con el seguro. No sale en ningún informe ni impresión.">
+          </div>
           <div style="min-width:140px">
             <div style="font-size:11px;color:#64748b;margin-bottom:3px">Categoría</div>
             <select id="wk-new-cat" class="filter-select" style="width:100%">
@@ -2828,7 +2832,8 @@ function renderWorkerMgr() {
   const allWorkers = getWorkersConSergio(); // con la categoría de la semana que se está viendo
   const _fEl = document.getElementById('wk-new-name');
   const _q = _fEl ? _fEl.value.trim().toLowerCase() : '';
-  const _match = w => !_q || (w.name || '').toLowerCase().includes(_q);
+  const _qd = _q.replace(/\D/g, '');
+  const _match = w => !_q || (w.name || '').toLowerCase().includes(_q) || (_qd.length >= 3 && String(w.dni || '').includes(_qd));
   const activosAll   = allWorkers.filter(w => isWorkerActive(w.id));
   const inactivosAll = allWorkers.filter(w => !isWorkerActive(w.id));
   const activos   = activosAll.filter(_match);
@@ -2853,6 +2858,9 @@ function renderWorkerMgr() {
         <td style="padding:3px 5px">
           <input type="text" value="${w.name}" id="wk-name-${w.id}" style="border:1px solid #e2e8f0;border-radius:4px;padding:3px 6px;font-size:11px;width:100%;text-transform:uppercase;${nameStyle}" onchange="updateWorkerName(${w.id},this.value)" ${paused ? 'disabled' : ''}>
         </td>
+        <td style="padding:3px 5px">
+          <input type="text" inputmode="numeric" value="${dniVer(w.dni)}" id="wk-dni-${w.id}" placeholder="—" title="Solo para cruzar con el seguro. No sale en ningún informe ni impresión." style="border:1px solid ${w.dni ? '#e2e8f0' : '#fcd34d'};border-radius:4px;padding:3px 6px;font-size:11px;width:100%;${nameStyle}" onchange="updateWorkerDni(${w.id},this)" ${paused ? 'disabled' : ''}>
+        </td>
         <td style="padding:3px 5px;text-align:center">
           <select id="wk-cat-${w.id}" onchange="updateWorkerCat(${w.id},this.value)" style="border:1px solid #e2e8f0;border-radius:4px;padding:3px 4px;font-size:11px;width:100%" ${paused ? 'disabled' : ''}>
             ${(CAT_OPTS_ALL.includes(w.cat) ? CAT_OPTS_ALL : [w.cat, ...CAT_OPTS_ALL]).map(c=>`<option value="${c}" ${w.cat===c?'selected':''}>${catLabel(c)}</option>`).join('')}
@@ -2869,10 +2877,10 @@ function renderWorkerMgr() {
   }
 
   let html = '<table style="width:100%;border-collapse:collapse;table-layout:fixed">';
-  html += '<thead><tr style="background:#f8fafc"><th style="padding:4px 5px;text-align:left;font-size:10px;font-weight:700;color:#64748b;width:24px">#</th><th style="padding:4px 5px;text-align:left;font-size:10px;font-weight:700;color:#64748b">NOMBRE</th><th style="padding:4px 5px;text-align:center;font-size:10px;font-weight:700;color:#64748b;width:52px">CAT</th><th style="padding:4px 5px;text-align:center;font-size:10px;font-weight:700;color:#64748b;width:110px">ACCIONES</th></tr></thead><tbody>';
+  html += '<thead><tr style="background:#f8fafc"><th style="padding:4px 5px;text-align:left;font-size:10px;font-weight:700;color:#64748b;width:24px">#</th><th style="padding:4px 5px;text-align:left;font-size:10px;font-weight:700;color:#64748b">NOMBRE</th><th style="padding:4px 5px;text-align:left;font-size:10px;font-weight:700;color:#64748b;width:92px" title="Solo para cruzar con el seguro. No sale en ningún informe ni impresión.">DNI</th><th style="padding:4px 5px;text-align:center;font-size:10px;font-weight:700;color:#64748b;width:52px">CAT</th><th style="padding:4px 5px;text-align:center;font-size:10px;font-weight:700;color:#64748b;width:110px">ACCIONES</th></tr></thead><tbody>';
   html += renderGroup(activos, false);
   if (inactivos.length) {
-    html += `<tr><td colspan="4" style="padding:6px 8px;font-size:10px;font-weight:800;text-transform:uppercase;color:#94a3b8;background:#f1f5f9;letter-spacing:.5px">Pausados (no aparecen en la tabla)</td></tr>`;
+    html += `<tr><td colspan="5" style="padding:6px 8px;font-size:10px;font-weight:800;text-transform:uppercase;color:#94a3b8;background:#f1f5f9;letter-spacing:.5px">Pausados (no aparecen en la tabla)</td></tr>`;
     html += renderGroup(inactivos, true);
   }
   html += '</tbody></table>';
@@ -2883,6 +2891,24 @@ function updateWorkerName(id, val) {
   if (!state.workerList) state.workerList = WORKERS.map(w => ({...w}));
   const w = state.workerList.find(x => x.id === id);
   if (w) { w.name = val.toUpperCase(); saveState(); renderTable(); }
+}
+// DNI de cada trabajador: dato interno para cruzar con la nómina del seguro.
+// Se guarda solo con números; NO va en ningún informe, PDF, Excel ni impresión.
+function dniLimpio(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
+function dniVer(v) { const d = dniLimpio(v); return d ? Number(d).toLocaleString('es-AR') : ''; }
+function dniValido(d) { return d === '' || /^\d{7,8}$/.test(d); }
+function dniRepetido(d, id) { return d ? (state.workerList || []).find(x => x && x.id !== id && dniLimpio(x.dni) === d) : null; }
+function updateWorkerDni(id, el) {
+  if (!state.workerList) state.workerList = WORKERS.map(w => ({...w}));
+  const w = state.workerList.find(x => x && x.id === id);
+  if (!w) return;
+  const d = dniLimpio(el.value);
+  if (!dniValido(d)) { showToast('El DNI tiene que tener 7 u 8 números', '#dc2626'); el.value = dniVer(w.dni); return; }
+  const otro = dniRepetido(d, id);
+  if (otro) { showToast(`Ese DNI ya lo tiene ${otro.name}`, '#dc2626'); el.value = dniVer(w.dni); return; }
+  if (d) w.dni = d; else delete w.dni;
+  saveState();
+  renderWorkerMgr();
 }
 // Cambia la categoría desde la semana que se está viendo en adelante (incluidas las
 // semanas ya creadas después). Las semanas anteriores conservan la que tenían.
@@ -2912,6 +2938,11 @@ function addWorker() {
   const name = nameEl.value.trim().toUpperCase();
   if (!name) { nameEl.style.borderColor='#dc2626'; setTimeout(()=>nameEl.style.borderColor='',1500); return; }
   if (!state.workerList) state.workerList = WORKERS.map(w => ({...w}));
+  const dniEl = document.getElementById('wk-new-dni');
+  const dni = dniLimpio(dniEl ? dniEl.value : '');
+  if (!dniValido(dni)) { showToast('El DNI tiene que tener 7 u 8 números', '#dc2626'); return; }
+  const dniOtro = dniRepetido(dni, null);
+  if (dniOtro) { showToast(`Ese DNI ya lo tiene ${dniOtro.name}`, '#dc2626'); return; }
   // Pedir en qué obra va (letra). Si cancela, no se da de alta.
   const obrasDisp = getObras();
   const listado = Object.entries(obrasDisp).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v]) => k + ' = ' + v).join('\n');
@@ -2925,6 +2956,7 @@ function addWorker() {
   }
   const newId = nextWorkerId();
   const newWorker = { id: newId, name, cat: catEl.value, ord: nextOrd(), obra: letra };
+  if (dni) newWorker.dni = dni;
   state.workerList.push(newWorker);
   // Initialize their week data in all existing weeks (desde la semana actual, Lun-Vie ya con su obra)
   Object.keys(state.weeks).forEach(k => {
@@ -2936,6 +2968,7 @@ function addWorker() {
   });
   saveState();
   nameEl.value = '';
+  if (dniEl) dniEl.value = '';
   toggleClearX('wk-new-name');
   renderWorkerMgr();
   renderTable();
