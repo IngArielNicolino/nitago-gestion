@@ -110,7 +110,7 @@ tr.worker-row:hover td{border-bottom-color:#dbeafe}
 .cig-inp::placeholder{color:#cbd5e1;font-weight:400}
 .cig-sub{font-size:10px;color:#7c3aed;font-weight:700;margin-top:2px}
 .cig-warn{color:#d97706}
-.vales-inp{width:88px;border:1px solid #fde68a;border-radius:5px;padding:4px 6px;font-size:12px;font-weight:700;text-align:right;color:#b45309;background:#fffbeb;outline:none}
+.vales-inp{width:82px;border:1px solid #fde68a;border-radius:5px;padding:4px 6px;font-size:12px;font-weight:700;text-align:right;color:#b45309;background:#fffbeb;outline:none}
 .vales-inp:focus{border-color:#d97706;background:white}
 .vales-inp::placeholder{color:#cbd5e1;font-weight:400}
 
@@ -400,7 +400,7 @@ tr.obra-head td{border-top-width:6px}
         <th class="th-day c" style="width:52px" id="th-day-6" onclick="openDiaTodos(6)" title="Click: opciones del día para todos (horas por lluvia, feriado, deshacer)">DOM</th>
         <th class="r" style="width:50px">DÍAS</th>
         <th class="r" style="width:90px">TOTAL $</th>
-        <th class="r" style="width:100px">VALES</th>
+        <th class="r" style="width:94px">VALES</th>
         <th class="r" style="width:80px">DESC.DEUDA</th>
         <th class="r" style="width:80px">PRÉSTAMO</th>
         <th class="r" style="width:90px">DEUDA NUEVA</th>
@@ -1469,7 +1469,7 @@ function renderTable() {
     <td colspan="7"></td>
     <td class="amt">${totDias.toLocaleString('es-AR',{maximumFractionDigits:1})}</td>
     <td class="amt">${fmtAlways(totTotal)}</td>
-    <td class="amt" style="color:#fbbf24" id="ft-vales">${totVales > 0 ? fmtAlways(totVales) + footCnt(nVales) : '—'}</td>
+    <td class="amt" style="color:#fbbf24;padding-left:5px;padding-right:5px" id="ft-vales">${totVales > 0 ? fmtAlways(totVales) + footCnt(nVales) : '—'}</td>
     <td class="amt" style="color:#f87171">${totDesc > 0 ? fmtAlways(totDesc) + footCnt(nDesc) : '—'}</td>
     <td class="amt" style="color:#93c5fd">${totPrest > 0 ? fmtAlways(totPrest) + footCnt(nPrest) : '—'}</td>
     <td class="amt" style="color:#f87171">${totDeudaNueva > 0 ? fmtAlways(totDeudaNueva) + footCnt(nDeuda) : '—'}</td>
