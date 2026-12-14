@@ -2876,8 +2876,8 @@ function renderWorkerMgr() {
     }).join('');
   }
 
-  let html = '<table style="width:100%;border-collapse:collapse;table-layout:fixed">';
-  html += '<thead><tr style="background:#f8fafc"><th style="padding:4px 5px;text-align:left;font-size:10px;font-weight:700;color:#64748b;width:24px">#</th><th style="padding:4px 5px;text-align:left;font-size:10px;font-weight:700;color:#64748b">NOMBRE</th><th style="padding:4px 5px;text-align:left;font-size:10px;font-weight:700;color:#64748b;width:92px" title="Solo para cruzar con el seguro. No sale en ningún informe ni impresión.">DNI</th><th style="padding:4px 5px;text-align:center;font-size:10px;font-weight:700;color:#64748b;width:52px">CAT</th><th style="padding:4px 5px;text-align:center;font-size:10px;font-weight:700;color:#64748b;width:110px">ACCIONES</th></tr></thead><tbody>';
+  let html = '<table style="width:100%;min-width:0;border-collapse:collapse;table-layout:fixed">';
+  html += '<thead><tr style="background:#f8fafc"><th style="padding:4px 5px;text-align:left;font-size:10px;font-weight:700;color:#64748b;width:24px">#</th><th style="padding:4px 5px;text-align:left;font-size:10px;font-weight:700;color:#64748b;width:140px">NOMBRE</th><th style="padding:4px 5px;text-align:left;font-size:10px;font-weight:700;color:#64748b;width:92px" title="Solo para cruzar con el seguro. No sale en ningún informe ni impresión.">DNI</th><th style="padding:4px 5px;text-align:center;font-size:10px;font-weight:700;color:#64748b;width:72px">CAT</th><th style="padding:4px 5px;text-align:center;font-size:10px;font-weight:700;color:#64748b">ACCIONES</th></tr></thead><tbody>';
   html += renderGroup(activos, false);
   if (inactivos.length) {
     html += `<tr><td colspan="5" style="padding:6px 8px;font-size:10px;font-weight:800;text-transform:uppercase;color:#94a3b8;background:#f1f5f9;letter-spacing:.5px">Pausados (no aparecen en la tabla)</td></tr>`;
