@@ -1441,7 +1441,7 @@ function renderTable() {
 
     html += `<tr class="${rowCls}" style="--oc:${gc}" onclick="openEdit(${w.id})">
       <td style="color:#94a3b8;font-size:11px">${idx+1}</td>
-      <td style="font-weight:600;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${w.name}">${w.name}</td>
+      <td style="font-weight:600;max-width:195px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${w.name}">${w.name}</td>
       <td class="c"><span class="cat-badge cat-${w.cat}">${catLabel(w.cat)}</span></td>
       <td class="amt" style="color:#475569">${fmtAlways(getJornal(w.cat))}</td>
       <td class="amt ${c.deudaAnt > 0 ? 'amt-deuda' : 'amt-0'}">${c.deudaAnt > 0 ? fmt(c.deudaAnt) : '—'}</td>
