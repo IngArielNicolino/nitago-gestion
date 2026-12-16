@@ -3404,7 +3404,18 @@ function totalesSemanaObra(wk) {
       // PLATA A ENTREGAR de esa semana (lo mismo que la barra de arriba): la app la muestra en el Tablero como lo del viernes
       let aEntregar = null; const prevW = state.currentWeek;
       try { state.currentWeek = wk; const ex = wd.extras || {}; aEntregar = Math.round(calcAentregar(wk, ex.combustible || 0, ex.combustible2 || 0, ex.facturas || 0, ex.entregada || 0)); } catch (e) { aEntregar = null; } finally { state.currentWeek = prevW; }
-      return { semana: wk, viernes, filas, sinObra: Math.round(sinObra.total), aEntregar, actualizado: Date.now() };
+      // Préstamos de la semana por trabajador (PRÉSTAMO, DESC.DEUDA, deuda anterior y nueva): la app los pasa al registro de préstamos y a la caja
+      const prestamos = {};
+      try {
+        state.currentWeek = wk;
+        const wsem = (state.weeks[wk] && state.weeks[wk].workers) || {};
+        getWorkerList().filter(Boolean).forEach(w => {
+          const x = wsem[w.id]; if (!x) return; // sin crear la semana del trabajador (no ensuciar la planilla)
+          const p = Math.round(parseFloat(x.prestDeuda) || 0), d = Math.round(parseFloat(x.descDeuda) || 0), a = Math.round(parseFloat(x.deudaAnt) || 0), sN = a - d + p;
+          if (p || d || a || sN) prestamos[w.id] = { n: w.name, p, d, a, s: sN };
+        });
+      } catch (e) { console.warn('préstamos de la semana', e); } finally { state.currentWeek = prevW; }
+      return { semana: wk, viernes, filas, sinObra: Math.round(sinObra.total), aEntregar, prestamos, actualizado: Date.now() };
 }
 async function publicarTotalesObra() {
   try {
