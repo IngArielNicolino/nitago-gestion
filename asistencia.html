@@ -456,7 +456,10 @@ tr.obra-head td{border-top-width:6px}
         <div style="display:flex;gap:0;background:#f1f5f9;padding:5px 8px;font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.4px">
           <div style="width:38px">Día</div>
           <div style="flex:1;padding-left:4px">Asistencia</div>
-          <div style="width:68px;text-align:center;color:#7c3aed">Obra</div>
+          <div style="width:68px;text-align:center;color:#7c3aed">Obra
+            <!-- Obra para toda la semana: lo que se escribe acá se copia de lunes a viernes (cada día sigue editable) -->
+            <input type="text" id="do-semana" maxlength="2" placeholder="L-V" title="Escribí la letra de la obra y se copia de lunes a viernes. Después podés cambiar un día suelto." oninput="obraTodaLaSemana(this)" style="display:block;margin:3px auto 0;width:54px;border:2px solid #7c3aed;border-radius:5px;padding:4px;font-size:14px;font-weight:900;text-align:center;text-transform:uppercase;color:#4c1d95;background:#ede9fe;outline:none;box-sizing:border-box">
+          </div>
         </div>
         <div id="modal-days-body"></div>
       </div>
@@ -1612,6 +1615,8 @@ function openEdit(wid) {
     dhtml += '</div>';
   });
   daysBody.innerHTML = dhtml;
+  const obraSemana = document.getElementById('do-semana');
+  if (obraSemana) obraSemana.value = '';
 
   // Finance
   document.getElementById('f-deuda-ant').value = fmtMoneyVal(wdata.deudaAnt);
@@ -1651,6 +1656,15 @@ function getDmValue(i) {
     return Math.max(0, parseFloat(inp?.value) || 0);
   }
   return parseFloat(sel.value) || 0;
+}
+
+// Casilla «Obra» de arriba: copia la letra a lunes–viernes (sáb y dom no se tocan)
+function obraTodaLaSemana(el) {
+  el.value = el.value.toUpperCase();
+  for (let i = 0; i < 5; i++) {
+    const d = document.getElementById('do-' + i);
+    if (d) { d.value = el.value; actualizarEstiloObra(d); }
+  }
 }
 
 function actualizarEstiloObra(el) {
