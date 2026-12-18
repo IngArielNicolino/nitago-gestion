@@ -540,9 +540,9 @@ main.ver .bloques-mat + h2 { margin-top: 1.4rem; }
 .kpi.kpi-prestamo { border-left-color: #7c3aed !important; background: #ede4fb !important; border-style: dashed; }
 .kpi.kpi-prestamo b { color: #6d28d9; }
 .desc-prest { display: block; font-size: .78rem; color: #6d28d9; margin-top: .2rem; white-space: normal; line-height: 1.5; }
-/* «Desc. préstamo $» y el importe van en renglones propios para no ensanchar la columna del proveedor (antes estiraba toda la tabla de pagos del viernes) */
-.desc-prest-linea { display: block; }
-.desc-prest input { display: block; width: 100%; max-width: 8rem; margin-top: .15rem; }
+/* «Debe» en un renglón y «Desc. préstamo [importe]» en otro (casilla para hasta 1.000.000) para no ensanchar la columna del proveedor (antes estiraba toda la tabla de pagos del viernes) */
+.desc-prest-linea { display: block; white-space: nowrap; }
+.desc-prest input { width: 5.2rem; margin-left: .25rem; padding-left: .3rem !important; padding-right: .3rem !important; }
 /* Proveedor / contratista en la agenda del viernes: ajustada al nombre más largo */
 table.carga.agenda td:nth-child(6) { width: 205px; max-width: 205px; }
 /* Letra de obra: que la flechita del desplegable no tape la letra elegida */
