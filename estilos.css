@@ -181,7 +181,15 @@ table.carga.agenda td:nth-child(4) { width: 150px; } table.carga.agenda td:nth-c
 table.carga td.acc-fila { white-space: nowrap; width: 1%; }
 .tabla-scroll table.carga tr.con-error td { background: color-mix(in srgb, var(--neg) 18%, #dfe7f0); }
 .tabla-scroll table.carga tr.agenda-pie td { background: #c9d6e4; padding: .5rem .6rem; font-size: 1.15rem; font-weight: 700; }
+/* Pagos del viernes: la fila bajo el cursor se resalta entera (amarillo con borde naranja) para llegar al botón Pagado sin cambiarse de fila */
+.tabla-scroll table.carga.agenda tbody tr:not(.agenda-pie):hover td { background: #fff1b8; box-shadow: inset 0 2px 0 #f2994a, inset 0 -2px 0 #f2994a; }
+.tabla-scroll table.carga.agenda tbody tr:not(.agenda-pie):hover td:first-child { box-shadow: inset 0 2px 0 #f2994a, inset 0 -2px 0 #f2994a, inset 3px 0 0 #f2994a; }
+.tabla-scroll table.carga.agenda tbody tr.con-error:hover td { background: color-mix(in srgb, var(--neg) 22%, #fff1b8); }
 .agenda-pie-tit { margin-right: .6rem; letter-spacing: .02em; } .agenda-pie-monto { white-space: nowrap; }
+/* Total por proveedor debajo de la agenda: tabla chica, no ensancha nada */
+.agenda-prov details { margin: .6rem 0 .2rem; } .agenda-prov summary { cursor: pointer; font-weight: 600; color: var(--marca); }
+table.tabla-prov { width: auto; min-width: 0; margin-top: .3rem; font-size: .9rem; } table.tabla-prov td, table.tabla-prov th { padding: .2rem .7rem; }
+table.tabla-prov tbody tr:hover td { background: #fff1b8; }
 .agenda-total { margin: .3rem 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; }
 /* materiales por rubro (como la hoja MATERIALES del Excel) */
 .bloques-mat { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: .8rem; align-items: start; }
