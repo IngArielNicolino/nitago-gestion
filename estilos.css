@@ -555,3 +555,7 @@ main.ver .bloques-mat + h2 { margin-top: 1.4rem; }
 table.carga.agenda td:nth-child(6) { width: 205px; max-width: 205px; }
 /* Letra de obra: que la flechita del desplegable no tape la letra elegida */
 table.carga select[data-b$="|obraId"] { min-width: 5.2rem; padding-right: 1.6rem; }
+/* Planilla de Gastos a obras: más ancha (descripción con lugar) y ÷ y × uno al lado del otro */
+table.carga:not(.agenda) { min-width: 1180px; }
+table.carga:not(.agenda) td:nth-child(6) input { min-width: 11rem; }
+table.carga td.acc-fin { white-space: nowrap; width: 1%; }
