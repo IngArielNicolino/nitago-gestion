@@ -564,3 +564,11 @@ table.carga td.acc-fin { white-space: nowrap; width: 1%; }
 .gf-total { margin: .2rem 0 .6rem; }
 .gf-subtot { max-width: 680px; margin-bottom: 1rem; }
 .gf-subtot td:first-child { white-space: normal; }
+
+/* Buscador de Seguros (DNI o nombre) */
+.seg-buscar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .6rem 0 .4rem; }
+.seg-buscar input { flex: 0 1 22rem; min-width: 12rem; font-size: 1rem; padding: .45rem .6rem; }
+.seg-buscar small { color: #64748b; }
+#seg-resultados { margin-bottom: 1rem; }
+#seg-resultados table td div + div { margin-top: .35rem; }
+.seg-nada { font-weight: 600; color: #b91c1c; }
