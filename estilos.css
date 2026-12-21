@@ -559,3 +559,8 @@ table.carga select[data-b$="|obraId"] { min-width: 5.2rem; padding-right: 1.6rem
 table.carga:not(.agenda) { min-width: 1180px; }
 table.carga:not(.agenda) td:nth-child(6) input { min-width: 11rem; }
 table.carga td.acc-fin { white-space: nowrap; width: 1%; }
+/* Gastos a obras: subtotales por rubro o contratista */
+.gf-filtros select { min-width: 160px; }
+.gf-total { margin: .2rem 0 .6rem; }
+.gf-subtot { max-width: 680px; margin-bottom: 1rem; }
+.gf-subtot td:first-child { white-space: normal; }
