@@ -34,6 +34,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .stat-inline-input{border:none;border-bottom:2px solid #e2e8f0;background:transparent;font-size:20px;font-weight:800;color:#1e293b;width:100%;outline:none;margin-top:3px;padding:2px 0;text-align:left}
 .stat-inline-input:focus{border-bottom-color:#3b82f6}
 .stat-inline-input::placeholder{color:#cbd5e1;font-weight:400}
+#st-sergio-deuda:empty{display:none}
 .sv-green{color:#059669}.sv-blue{color:#1d4ed8}.sv-orange{color:#d97706}.sv-red{color:#dc2626}.sv-purple{color:#7c3aed}
 
 .toolbar{display:flex;gap:8px;padding:10px 18px;align-items:center;background:white;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
@@ -310,22 +311,25 @@ tr.obra-head td{border-top-width:6px}
     <div class="stat-label">Trabajadores</div>
     <div class="stat-value sv-blue" id="st-trab">—</div>
   </div>
-  <div class="stat-card" style="min-width:160px;position:relative">
+  <div class="stat-card" style="min-width:110px;max-width:135px;position:relative">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
       <div class="stat-label" style="margin:0">⛽ Combustible V1</div>
     </div>
     <input type="text" id="st-combustible" class="stat-inline-input" placeholder="$ 0" oninput="onMoneyInput(this);syncExtrasFromBar()">
   </div>
-  <div class="stat-card" style="min-width:160px;position:relative">
+  <div class="stat-card" style="min-width:110px;max-width:135px;position:relative">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
       <div class="stat-label" style="margin:0">⛽ Combustible V2</div>
     </div>
     <input type="text" id="st-combustible2" class="stat-inline-input" placeholder="$ 0" oninput="onMoneyInput(this);syncExtrasFromBar()">
   </div>
-  <div class="stat-card" style="min-width:170px;position:relative">
-    <div class="stat-label">👷 Sergio</div>
+  <div class="stat-card" style="flex:2;min-width:220px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+      <div class="stat-label" style="margin:0;white-space:nowrap">👷 Sergio</div>
+      <button type="button" onclick="openSergioPrestamo()" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:4px;cursor:pointer;font-size:11px;padding:2px 7px;font-weight:700;white-space:nowrap" title="Cargar préstamo o descuento de deuda de Sergio">💳 Préstamo</button>
+    </div>
     <input type="text" id="st-sergio" class="stat-inline-input" placeholder="$ 0" oninput="onMoneyInput(this);syncSergio()">
-    <div style="position:absolute;top:4px;right:8px;display:flex;align-items:center;gap:6px"><button type="button" onclick="openSergioPrestamo()" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:4px;cursor:pointer;font-size:11px;padding:2px 7px;font-weight:700" title="Cargar préstamo o descuento de deuda de Sergio">💳 Préstamo</button><span id="st-sergio-deuda" style="font-size:11px;color:#b91c1c;font-weight:700"></span></div>
+    <div id="st-sergio-deuda" style="font-size:11px;color:#b91c1c;font-weight:700;line-height:1.25;margin-top:2px"></div>
   </div>
   <div class="stat-card" style="min-width:160px">
     <div class="stat-label">🧾 Facturas</div>
