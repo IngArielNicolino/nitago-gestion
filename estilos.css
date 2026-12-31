@@ -634,3 +634,7 @@ details.rt-vieja summary { cursor: pointer; font-weight: 600; min-height: 40px; 
 .rt-notas { margin-top: 1.2rem; }
 @media (max-width: 900px) { .rt-grid2, .rt-sgrid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .rt-ikpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rt-campo { grid-template-columns: minmax(0, 1fr) 112px; } .rt-barras .fila { grid-template-columns: 105px minmax(0, 1fr) 92px; } }
+
+/* Pagos del viernes sin barra lateral: en la PC la página de carga usa todo el ancho de la pantalla (antes tope 1280px) y en un pago en dólares el «a [dólar]» va debajo del importe, así la fila no se ensancha y la × queda a la vista */
+main:has(#agenda-pagos) { max-width: none; }
+table.carga.agenda td.importe .tc { display: block; margin: .15rem 0 0 1.6rem; }
